@@ -97,6 +97,23 @@
   .veil h2 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
   .veil p { font-size: 13px; color: #9db0c0; line-height: 1.55; margin-bottom: 18px; }
   .btn { height: 46px; padding: 0 20px; border-radius: 12px; font-size: 15px; color: #fff; cursor: pointer; border: 1px solid transparent; background-image: linear-gradient(#0d1d2a, #0d1d2a), var(--grad); background-origin: border-box; background-clip: padding-box, border-box; }
+  .native { position: absolute; inset: 0; overflow: auto; display: none; padding: 18px 14px 30px; background: radial-gradient(800px 400px at 50% 0%, #0f3a2a, transparent 70%), var(--bg); }
+  .native.show { display: block; }
+  .dl-wrap { max-width: 520px; margin: 0 auto; }
+  .dl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .dl-head h2 { font-size: 20px; font-weight: 700; }
+  .dl-head small { display: block; font-size: 12px; color: #8ea4b6; margin-top: 2px; }
+  .dl-btn { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #dbe7f1; display: flex; align-items: center; gap: 6px; cursor: pointer; font: inherit; font-size: 13px; }
+  .dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .dl-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; }
+  .dl-card.main { grid-column: 1 / -1; border-color: rgba(74,222,128,.45); background: rgba(74,222,128,.07); }
+  .dl-card h3 { font-size: 13px; font-weight: 600; color: #a7f3c4; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 8px; }
+  .dl-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .dl-row span { font-size: 12px; color: #8ea4b6; }
+  .dl-row b { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dl-card.main .dl-row b { font-size: 30px; }
+  .dl-foot { margin-top: 14px; font-size: 12px; color: #7d90a1; text-align: center; line-height: 1.6; }
+  .dl-foot a { color: #7dd3fc; }
   .toast { position: absolute; left: 50%; bottom: calc(56px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: rgba(10,22,33,.95); border: 1px solid rgba(255,255,255,.1); color: #dbe7f1; font-size: 13px; padding: 10px 14px; border-radius: 12px; opacity: 0; transition: .3s; z-index: 30; pointer-events: none; white-space: nowrap; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .fallback { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; color: #9db0c0; font-size: 14px; }
@@ -121,6 +138,7 @@
     <p id="bNote">Esta isla se abre en una pestaña aparte.</p>
     <button class="btn" id="bOpen">Abrir en pestaña nueva</button>
   </div></div>
+  <section class="native" id="native"></section>
   <div class="toast" id="toast"></div>
   <section class="chart" id="chart"><div class="parch">
     <button class="close" id="chartClose" aria-label="Cerrar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-ic="x"></svg></button>
@@ -148,6 +166,12 @@ const ZONES = [
       url: "https://script.google.com/macros/s/AKfycbwBvICjbd868e8nuFXYAa8b5Exuib_QigZ6HyKRF_-tvSUqmqIiNn21H6yDOYzLfyao/exec" },
     { id: "facturas", name: "Facturas", desc: "Pedidos y facturas", icon: "file-invoice", build: "office", color: "#38bdf8", embed: true, sandbox: true,
       url: "https://serviciotecniconotebookspro.ar/pedidos/index.php#nuevo" },
+    { id: "nota", name: "Nota de venta", desc: "Factura / nota de venta (Doc)", icon: "file-text", build: "printer", color: "#60a5fa", embed: false,
+      note: "Google no deja editar sus documentos adentro de otra página, por eso se abre aparte.",
+      url: "https://docs.google.com/document/d/1Ih3O2u7L63IQ4rp2HKh-vmRPLLTgSIHHbix0vVRIDlA/edit?tab=t.0" },
+    { id: "upgrades", name: "Upgrades", desc: "Precios de disco y RAM", icon: "table", build: "chart", color: "#34d399", embed: true,
+      url: "https://docs.google.com/spreadsheets/d/1LjpkYAw0Rhaiy-MkUaw1_1zflatRDRT1mqucWjDJx_0/preview?gid=1395140783",
+      open: "https://docs.google.com/spreadsheets/d/1LjpkYAw0Rhaiy-MkUaw1_1zflatRDRT1mqucWjDJx_0/edit?gid=1395140783#gid=1395140783" },
     { id: "ia", name: "IA Ayuda", desc: "Ayuda para vendedores", icon: "robot", build: "tower", color: "#c084fc", embed: false, note: "IA Ayuda pide iniciar sesión y el navegador no la deja guardarse adentro de otra página, por eso se abre aparte.",
       url: "https://analysts-european-bits-nikon.trycloudflare.com/vendedor" },
   ]},
@@ -156,6 +180,13 @@ const ZONES = [
       url: "https://controlarulo.netlify.app" },
     { id: "ingresos", name: "Ingresos al depósito", desc: "Escaneo y carga", icon: "truck-delivery", build: "crane", color: "#a78bfa", url: null },
   ]},
+  { name: "Administración", apps: [
+    { id: "devoluciones", name: "Devoluciones", desc: "Devoluciones por transferencia", icon: "receipt-refund", build: "bank", color: "#fbbf24", embed: false,
+      note: "Google no deja editar sus planillas adentro de otra página, por eso se abre aparte.",
+      url: "https://docs.google.com/spreadsheets/d/1AnO0emHVKfy129evK7kAc-gy0R2_5UvHDlypLTMXScc/edit?gid=0#gid=0" },
+    { id: "dolar", name: "Dólar hoy", desc: "Blue, oficial y MEP al momento", icon: "currency-dollar", build: "bank2", color: "#4ade80", native: "dolar",
+      url: "https://dolarhoy.com/" },
+  ]},
   { name: "Análisis", apps: [
     { id: "radar", name: "Radar de precios", desc: "Competencia y Matriz BCG", icon: "radar", build: "antenna", color: "#f472b6", embed: true,
       url: "https://script.google.com/macros/s/AKfycbxxfAzGHurYE1Ycyu45uFG8XlJQhcg2vBWtG4pTBtL_f7z-D3cQTZ7CZCEw40qnGUFC/exec" },
@@ -163,7 +194,7 @@ const ZONES = [
 ];
 /* ========================================================= */
 
-const ICONS = {"menu-2": "<path d=\"M4 6l16 0\" /> <path d=\"M4 12l16 0\" /> <path d=\"M4 18l16 0\" />", "chevron-down": "<path d=\"M6 9l6 6l6 -6\" />", "external-link": "<path d=\"M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6\" /> <path d=\"M11 13l9 -9\" /> <path d=\"M15 4h5v5\" />", "map": "<path d=\"M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13\" /> <path d=\"M9 4v13\" /> <path d=\"M15 7v13\" />", "video": "<path d=\"M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z\" /> <path d=\"M3 6m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z\" />", "credit-card": "<path d=\"M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z\" /> <path d=\"M3 10l18 0\" /> <path d=\"M7 15l.01 0\" /> <path d=\"M11 15l2 0\" />", "box": "<path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\" /> <path d=\"M12 12l8 -4.5\" /> <path d=\"M12 12l0 9\" /> <path d=\"M12 12l-8 -4.5\" />", "radar": "<path d=\"M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9\" /> <path d=\"M16 9a5 5 0 1 0 -7 7\" /> <path d=\"M20.486 9a9 9 0 1 0 -11.482 11.495\" />", "file-invoice": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /> <path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /> <path d=\"M9 7l1 0\" /> <path d=\"M9 13l6 0\" /> <path d=\"M13 17l2 0\" />", "robot": "<path d=\"M6 4m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z\" /> <path d=\"M12 2v2\" /> <path d=\"M9 12v9\" /> <path d=\"M15 12v9\" /> <path d=\"M5 16l4 -2\" /> <path d=\"M15 14l4 2\" /> <path d=\"M9 18h6\" /> <path d=\"M10 8v.01\" /> <path d=\"M14 8v.01\" />", "truck-delivery": "<path d=\"M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5\" /> <path d=\"M3 9l4 0\" />", "x": "<path d=\"M18 6l-12 12\" /> <path d=\"M6 6l12 12\" />"};
+const ICONS = {"menu-2": "<path d=\"M4 6l16 0\" /> <path d=\"M4 12l16 0\" /> <path d=\"M4 18l16 0\" />", "chevron-down": "<path d=\"M6 9l6 6l6 -6\" />", "external-link": "<path d=\"M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6\" /> <path d=\"M11 13l9 -9\" /> <path d=\"M15 4h5v5\" />", "map": "<path d=\"M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13\" /> <path d=\"M9 4v13\" /> <path d=\"M15 7v13\" />", "video": "<path d=\"M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z\" /> <path d=\"M3 6m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z\" />", "credit-card": "<path d=\"M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z\" /> <path d=\"M3 10l18 0\" /> <path d=\"M7 15l.01 0\" /> <path d=\"M11 15l2 0\" />", "box": "<path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\" /> <path d=\"M12 12l8 -4.5\" /> <path d=\"M12 12l0 9\" /> <path d=\"M12 12l-8 -4.5\" />", "radar": "<path d=\"M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9\" /> <path d=\"M16 9a5 5 0 1 0 -7 7\" /> <path d=\"M20.486 9a9 9 0 1 0 -11.482 11.495\" />", "file-invoice": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /> <path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /> <path d=\"M9 7l1 0\" /> <path d=\"M9 13l6 0\" /> <path d=\"M13 17l2 0\" />", "robot": "<path d=\"M6 4m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z\" /> <path d=\"M12 2v2\" /> <path d=\"M9 12v9\" /> <path d=\"M15 12v9\" /> <path d=\"M5 16l4 -2\" /> <path d=\"M15 14l4 2\" /> <path d=\"M9 18h6\" /> <path d=\"M10 8v.01\" /> <path d=\"M14 8v.01\" />", "truck-delivery": "<path d=\"M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5\" /> <path d=\"M3 9l4 0\" />", "x": "<path d=\"M18 6l-12 12\" /> <path d=\"M6 6l12 12\" />", "file-text": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /> <path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /> <path d=\"M9 9l1 0\" /> <path d=\"M9 13l6 0\" /> <path d=\"M9 17l6 0\" />", "table": "<path d=\"M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z\" /> <path d=\"M3 10h18\" /> <path d=\"M10 3v18\" />", "receipt-refund": "<path d=\"M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2\" /> <path d=\"M15 14v-2a2 2 0 0 0 -2 -2h-4l2 -2m0 4l-2 -2\" />", "currency-dollar": "<path d=\"M16.7 8a3 3 0 0 0 -2.7 -2h-4a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6h-4a3 3 0 0 1 -2.7 -2\" /> <path d=\"M12 3v3m0 12v3\" />", "refresh": "<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /> <path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />"};
 const $ = id => document.getElementById(id);
 const svgIc = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(s => s.innerHTML = ICONS[s.dataset.ic]);
@@ -310,6 +341,19 @@ function building(type, c, soon) {
     const y = mat('#c9a24a');
     box(.14, 2.2, .14, y, 0, 1.1); box(1.6, .1, .1, y, .55, 2.2); box(.04, .7, .04, mat('#555'), 1.2, 1.8);
     box(.35, .3, .35, mat('#8a7a55'), 1.2, 1.35); box(.7, .45, .7, mat('#8a7a55'), -.6, .22, .2);
+  } else if (type === 'printer') {
+    box(1.2, .55, .8, wall, 0, .28); box(1.0, .12, .6, dark, 0, .6);
+    const paper = box(.7, .02, .9, mat('#ffffff'), 0, .7, -.05); paper.rotation.x = -.5; paper.position.z = -.25; paper.position.y = .85;
+    box(.75, .03, .4, mat('#ffffff'), 0, .4, .55); box(.12, .06, .02, acc, .4, .42, .41);
+  } else if (type === 'chart') {
+    box(1.6, .08, 1.0, wall, 0, .04);
+    [[.55, -.5], [.95, -.17], [.7, .16], [1.35, .49]].forEach(([h, x], i) => box(.24, h, .24, i === 3 ? acc : mat(i % 2 ? '#2a8a6a' : '#1f6f8b'), x, .08 + h / 2, 0));
+  } else if (type === 'bank' || type === 'bank2') {
+    box(1.5, .12, 1.0, wall, 0, .06);
+    [-.5, -.17, .17, .5].forEach(x => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, .7, 8), wall); c.position.set(x, .47, .3); c.castShadow = true; g.add(c); });
+    box(1.3, .7, .5, wall, 0, .47, -.15);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(.95, .35, 4), acc); roof.rotation.y = Math.PI / 4; roof.scale.set(1.15, 1, .75); roof.position.y = 1.0; roof.castShadow = true; g.add(roof);
+    if (type === 'bank2') { const coin = new THREE.Mesh(new THREE.CylinderGeometry(.28, .28, .06, 20), new THREE.MeshStandardMaterial({ color: '#fcd34d', metalness: .7, roughness: .3, emissive: '#7a5a00', emissiveIntensity: .3 })); coin.rotation.x = Math.PI / 2; coin.position.y = 1.55; coin.userData.coin = true; g.add(coin); }
   } else if (type === 'antenna') {
     const legs = mat('#f1e6c8');
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; const l = new THREE.Mesh(new THREE.CylinderGeometry(.03, .05, 2, 5), legs); l.position.set(Math.cos(a) * .22, 1, Math.sin(a) * .22); l.rotation.set(Math.sin(a) * .12, 0, -Math.cos(a) * .12); l.castShadow = true; g.add(l); }
@@ -465,6 +509,7 @@ function frame() {
     if (I.flag.visible) I.cloth.rotation.y = Math.sin(t * 4 + I.k) * .35;
     I.g.traverse(o => {
       if (o.userData.sway !== undefined) o.rotation.z = Math.sin(t * 1.2 + o.userData.sway) * .04;
+      if (o.userData.coin) { o.rotation.z = t * 1.5; o.position.y = 1.55 + Math.sin(t * 2) * .06; }
       if (o.userData.blink) o.material.emissiveIntensity = (Math.sin(t * 5) > 0 ? 1.5 : .2);
       if (o.userData.spin) o.rotation.z = Math.sin(t * .7) * .6;
       if (o.userData.wave !== undefined) { const ph = ((t * .6 + o.userData.wave / 3) % 1); o.scale.setScalar(.6 + ph * 2.2); o.material.opacity = (1 - ph) * .7; }
@@ -516,7 +561,7 @@ const byId = id => islands.find(i => i.id === id);
 
 function toggle(open) { open = open ?? !$('chart').classList.contains('open'); open ? openChart() : closeChart(); }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
-function hideAll() { Object.values(frames).forEach(f => f.classList.remove('show')); blocked.classList.remove('show'); loading.classList.remove('show'); }
+function hideAll() { Object.values(frames).forEach(f => f.classList.remove('show')); blocked.classList.remove('show'); loading.classList.remove('show'); $('native')?.classList.remove('show'); }
 function buzz() { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }
 
 function tapIsland(id) {
@@ -526,9 +571,9 @@ function tapIsland(id) {
 }
 function enter(id) {
   if (busy || !APPS[id] || !APPS[id].url) return;
-  if (!APPS[id].embed) {
+  if (!APPS[id].embed && !APPS[id].native) {
     closeChart(); buzz();
-    window.open(APPS[id].url, '_blank', 'noopener');
+    window.open(APPS[id].open || APPS[id].url, '_blank', 'noopener');
     toast(APPS[id].name + ' se abrió en otra pestaña');
     return;
   }
@@ -543,10 +588,31 @@ function enter(id) {
     fly = { t: 0, dur: .8, fromZ: p.z + 3, toZ: p.z, fromYaw: yaw * .5, toYaw: yaw, zoomFrom: 0, zoomTo: .8, lxFrom: 0, lxTo: p.x, done: () => { showApp(id); busy = false; camZ = p.z + 3; targetYaw = 0; camYaw = 0; } };
   }};
 }
+const native = $('native');
+const fmt = n => n == null ? '—' : '$' + Math.round(n).toLocaleString('es-AR');
+async function renderDolar() {
+  native.innerHTML = `<div class="dl-wrap"><div class="dl-head"><div><h2>Dólar hoy</h2><small id="dlWhen">Cargando cotizaciones…</small></div><button class="dl-btn" id="dlRef">${svgIc('refresh', 16)} Actualizar</button></div><div class="dl-grid" id="dlGrid"></div>
+    <div class="dl-foot">Datos de DolarApi (fuentes del mercado). Pueden diferir unos pesos de <a href="https://dolarhoy.com/" target="_blank" rel="noopener">DolarHoy</a>.</div></div>`;
+  $('dlRef').onclick = renderDolar;
+  try {
+    const r = await fetch('https://dolarapi.com/v1/dolares', { cache: 'no-store' });
+    const d = await r.json();
+    const by = Object.fromEntries(d.map(x => [x.casa, x]));
+    const order = [['blue', 'Blue', true], ['oficial', 'Oficial'], ['bolsa', 'MEP'], ['contadoconliqui', 'CCL'], ['tarjeta', 'Tarjeta'], ['cripto', 'Cripto']];
+    $('dlGrid').innerHTML = order.filter(o => by[o[0]]).map(([k, n, main]) => `<div class="dl-card${main ? ' main' : ''}"><h3>${n}</h3>
+      <div class="dl-row"><span>Compra</span><b>${fmt(by[k].compra)}</b></div><div class="dl-row"><span>Venta</span><b>${fmt(by[k].venta)}</b></div></div>`).join('');
+    const f = d.map(x => x.fechaActualizacion).filter(Boolean).sort().pop();
+    $('dlWhen').textContent = f ? 'Actualizado ' + new Date(f).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'Cotizaciones del momento';
+  } catch (e) {
+    $('dlWhen').textContent = 'No se pudo cargar. Tocá Actualizar o abrí DolarHoy con ↗.';
+  }
+}
 function showApp(id) {
   const app = APPS[id]; active = id; hideAll();
   world.classList.add('hide');
-  if (!app.embed) { $('bTitle').textContent = app.name; $('bNote').textContent = app.note || 'Esta isla se abre en una pestaña aparte.'; blocked.classList.add('show'); }
+  native.classList.remove('show');
+  if (app.native) { native.classList.add('show'); if (app.native === 'dolar') renderDolar(); }
+  else if (!app.embed) { $('bTitle').textContent = app.name; $('bNote').textContent = app.note || 'Esta isla se abre en una pestaña aparte.'; blocked.classList.add('show'); }
   else { if (!frames[id]) makeFrame(id, true); frames[id].classList.add('show'); markOpen(id); }
   current.textContent = app.name; $('where').textContent = 'Isla · ' + (LIST.find(x => x.a.id === id)?.zone || ''); ext.classList.add('show');
   history.replaceState(null, '', '#' + id); save();
@@ -584,8 +650,8 @@ function save() { try { localStorage.setItem('np-state', JSON.stringify({ open: 
 
 pick.onclick = () => toggle();
 $('logo').onclick = goHome;
-ext.onclick = () => active && window.open(APPS[active].url, '_blank', 'noopener');
-$('bOpen').onclick = () => active && window.open(APPS[active].url, '_blank', 'noopener');
+ext.onclick = () => active && window.open(APPS[active].open || APPS[active].url, '_blank', 'noopener');
+$('bOpen').onclick = () => active && window.open(APPS[active].open || APPS[active].url, '_blank', 'noopener');
 $('chartClose').onclick = closeChart; $('chartHome').onclick = () => { closeChart(); goHome(); };
 $('chart').addEventListener('click', e => { if (e.target.id === 'chart') closeChart(); });
 buildChart();
