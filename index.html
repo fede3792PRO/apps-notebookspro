@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Notebooks Pro · Apps</title>
-<meta name="theme-color" content="#111111">
+<title>Notebooks Pro</title>
+<meta name="theme-color" content="#06121c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Notebooks Pro">
@@ -12,153 +12,584 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --grad: linear-gradient(135deg, #22d3ee, #8b5cf6, #ec4899); }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root { --grad: linear-gradient(135deg, #22d3ee, #8b5cf6, #ec4899); --bg: #06121c; }
   html, body { height: 100%; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #111; color: #f2f2f2; display: flex; flex-direction: column; overflow: hidden; }
-  .bar { flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: #111; border-bottom: 1px solid transparent; border-image: var(--grad) 1; position: relative; z-index: 10; }
-  .bar img { width: 38px; height: 38px; border-radius: 6px; cursor: pointer; }
-  .pick { flex: 1; height: 42px; border-radius: 10px; cursor: pointer; color: #f2f2f2; font-size: 15px; border: 1px solid #2a2a2a; background: #181818; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; gap: 8px; }
-  .pick span { display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .ext { width: 42px; height: 42px; border-radius: 10px; border: 1px solid #2a2a2a; background: #181818; color: #aaa; display: none; align-items: center; justify-content: center; cursor: pointer; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: #eef6ff; display: flex; flex-direction: column; overflow: hidden; user-select: none; -webkit-user-select: none; }
+
+  .bar { flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: rgba(6,18,28,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); position: relative; z-index: 20; }
+  .bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--grad); opacity: .8; }
+  .bar img { width: 38px; height: 38px; border-radius: 8px; cursor: pointer; transition: transform .2s; }
+  .bar img:active { transform: scale(.92); }
+  .pick { flex: 1; min-width: 0; height: 42px; border-radius: 12px; cursor: pointer; color: #eef6ff; font-size: 15px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.05); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; gap: 8px; }
+  .pick .lbl { display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; }
+  .pick .lbl b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+  .ext { width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.05); color: #b9c7d4; display: none; align-items: center; justify-content: center; cursor: pointer; }
   .ext.show { display: flex; }
-  #chev { transition: transform .2s; flex-shrink: 0; }
-  .drop { position: absolute; left: 12px; right: 12px; top: 100%; margin-top: 6px; max-width: 520px; background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 4px; max-height: 75vh; overflow: auto; box-shadow: 0 12px 32px rgba(0,0,0,.6); display: none; }
-  .drop.open { display: block; }
-  .grp { font-size: 11px; color: #7a7a7a; padding: 12px 12px 4px; text-transform: uppercase; letter-spacing: .8px; }
-  .item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
-  button.item:hover { background: #1e1e1e; }
-  button.item.active { background: #1e1e1e; box-shadow: inset 3px 0 0 #8b5cf6; }
-  .ic { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #1a1a1a; border: 1px solid #2a2a2a; }
-  .cyan { color: #22d3ee; } .violet { color: #a78bfa; } .pink { color: #f472b6; }
-  .name { font-size: 15px; } .desc { font-size: 12px; color: #8a8a8a; } .grow { flex: 1; }
+  #chev { transition: transform .25s; flex-shrink: 0; }
+  .drop { position: absolute; left: 12px; right: 12px; top: 100%; margin-top: 8px; max-width: 520px; background: rgba(10,22,33,.96); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 6px; max-height: 75vh; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.55); opacity: 0; transform: translateY(-8px) scale(.98); pointer-events: none; transition: opacity .2s, transform .2s; }
+  .drop.open { opacity: 1; transform: none; pointer-events: auto; }
+  .grp { font-size: 11px; color: #6f8496; padding: 12px 12px 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+  button.item:hover { background: rgba(255,255,255,.05); }
+  button.item.active { background: rgba(139,92,246,.14); }
+  .ic { width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+  .name { font-size: 15px; } .desc { font-size: 12px; color: #7d90a1; } .grow { flex: 1; min-width: 0; }
   .item.soon { opacity: .45; cursor: default; }
-  .badge { font-size: 11px; background: #1f1f1f; color: #aaa; border: 1px solid #333; padding: 3px 8px; border-radius: 6px; }
-  main { flex: 1; position: relative; }
-  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; display: none; }
-  iframe.show { display: block; }
-  .home { position: absolute; inset: 0; overflow: auto; padding: 24px 16px; display: flex; justify-content: center; }
-  .home.hide { display: none; }
-  .home .wrap { width: 100%; max-width: 520px; }
-  .home .hello { text-align: center; margin-bottom: 18px; }
-  .home .hello img { width: 110px; }
-  .home .hello p { font-size: 13px; color: #9a9a9a; margin-top: 8px; }
-  .home .list { background: #121212; border: 1px solid #242424; border-radius: 12px; padding: 4px; }
-  .blocked { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
-  .blocked.show { display: flex; }
-  .blocked .box { max-width: 360px; background: #141414; border: 1px solid #2a2a2a; border-radius: 14px; padding: 24px 20px; }
-  .blocked h2 { font-size: 17px; font-weight: 500; margin-bottom: 8px; }
-  .blocked p { font-size: 13px; color: #9a9a9a; line-height: 1.5; margin-bottom: 18px; }
-  .blocked button { height: 44px; padding: 0 18px; border-radius: 10px; font-size: 15px; color: #fff; cursor: pointer; border: 1px solid transparent; background-image: linear-gradient(#1b1b1b, #1b1b1b), var(--grad); background-origin: border-box; background-clip: padding-box, border-box; }
-  .loading { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #888; font-size: 14px; background: #111; }
-  .loading.show { display: flex; }
+  .badge { font-size: 11px; color: #b9c7d4; border: 1px solid rgba(255,255,255,.12); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; display: none; flex-shrink: 0; }
+  button.item.open .dot { display: inline-block; }
+
+  .now { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+  .now small { font-size: 10px; letter-spacing: 1.5px; color: #8fb0c6; text-transform: uppercase; }
+  .now b { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scroll-btn { height: 42px; padding: 0 14px 0 10px; display: flex; align-items: center; gap: 8px; cursor: pointer; font: 700 13px Georgia, "Times New Roman", serif; letter-spacing: .5px; color: #4a2f14;
+    background: radial-gradient(circle at 30% 30%, #fbf0d0, #e9d3a1 70%, #d8bb80); border: 2px solid #7a5426; border-radius: 10px; box-shadow: inset 0 0 8px rgba(122,84,38,.45), 0 3px 0 #5a3c1a; transition: transform .1s; }
+  .scroll-btn:active { transform: translateY(2px); box-shadow: inset 0 0 8px rgba(122,84,38,.45), 0 1px 0 #5a3c1a; }
+  .scroll-btn svg { color: #8a3b12; }
+  .chart { position: absolute; inset: 0; z-index: 15; display: flex; align-items: flex-start; justify-content: center; padding: 14px 12px; background: rgba(3,10,16,.55); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .25s; overflow: auto; }
+  .chart.open { opacity: 1; pointer-events: auto; }
+  .parch { position: relative; width: 100%; max-width: 440px; padding: 22px 18px 18px; color: #4a2f14; font-family: Georgia, "Times New Roman", serif;
+    background:
+      radial-gradient(ellipse at 20% 15%, rgba(255,255,255,.35), transparent 40%),
+      radial-gradient(ellipse at 80% 90%, rgba(120,70,20,.25), transparent 45%),
+      radial-gradient(circle at 50% 50%, #f5e6c0 0%, #ead4a0 60%, #d9b97c 100%);
+    border-radius: 6px; box-shadow: 0 25px 60px rgba(0,0,0,.6), inset 0 0 40px rgba(122,74,24,.45);
+    transform: translateY(-14px) rotate(-1deg) scale(.96); transition: transform .35s cubic-bezier(.2,.9,.3,1.2);
+    clip-path: polygon(0 2%, 4% 0, 12% 1.5%, 22% 0, 35% 1.2%, 48% 0, 60% 1.4%, 72% 0, 85% 1.3%, 96% 0, 100% 2.5%, 99% 15%, 100% 30%, 98.8% 45%, 100% 60%, 99% 75%, 100% 90%, 98% 100%, 88% 98.6%, 75% 100%, 62% 98.8%, 50% 100%, 38% 98.6%, 25% 100%, 12% 98.8%, 2% 100%, 0 95%, 1% 80%, 0 65%, 1.2% 50%, 0 35%, 1% 20%); }
+  .chart.open .parch { transform: none; }
+  .parch h3 { text-align: center; font-size: 20px; letter-spacing: 2px; color: #5a2e0e; }
+  .parch .sub { text-align: center; font-size: 12px; font-style: italic; color: #7a5426; margin: 2px 0 8px; }
+  .parch svg.mini { width: 100%; display: block; }
+  .parch .isle { cursor: pointer; }
+  .parch .isle:hover .inkb, .parch .isle:focus-visible .inkb { fill: #c99a55; }
+  .parch .isle.soon { cursor: default; opacity: .55; }
+  .parch .back { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; height: 44px; border-radius: 8px; border: 2px dashed #7a5426; background: rgba(255,255,255,.18); color: #4a2f14; font: 700 14px Georgia, serif; cursor: pointer; }
+  .parch .close { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: #7a5426; cursor: pointer; }
+  main { flex: 1; position: relative; overflow: hidden; }
+  .world { position: absolute; inset: 0; transition: opacity .5s ease; touch-action: none; cursor: grab; }
+  .world:active { cursor: grabbing; }
+  .world.hide { opacity: 0; pointer-events: none; }
+  .world canvas { display: block; width: 100%; height: 100%; }
+  .hud { position: absolute; top: 14px; left: 0; right: 0; text-align: center; pointer-events: none; }
+  .hud h1 { font-size: 12px; letter-spacing: 4px; font-weight: 600; color: #e6f4ff; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  .hud p { font-size: 12px; color: #a9c6dc; margin-top: 4px; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  .labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .lab { position: absolute; left: 0; top: 0; transform: translate(-50%, 0); pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 9px; border-radius: 12px; background: rgba(6,18,28,.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); white-space: nowrap; transition: opacity .25s; will-change: transform; }
+  .lab svg { color: var(--c); flex-shrink: 0; }
+  .lab .t1 { font-size: 13px; font-weight: 600; color: #f2f8ff; }
+  .lab .t2 { font-size: 10.5px; color: #8ea4b6; }
+  .lab.soon { --c: #4b5a66; cursor: default; }
+  .lab.soon .t1 { color: #9aa7b2; }
+  .lab .run { display: none; position: absolute; top: -10px; right: -8px; font-size: 9px; font-weight: 700; color: #34d399; background: #062a1d; border: 1px solid #34d399; padding: 2px 6px; border-radius: 8px; letter-spacing: .5px; }
+  .lab.open .run { display: block; }
+  .zl { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); font-size: 10px; font-weight: 700; letter-spacing: 1.6px; color: #f4e6bd; background: rgba(42,30,16,.85); border: 1px solid rgba(233,217,168,.5); padding: 5px 12px; border-radius: 12px; white-space: nowrap; pointer-events: none; }
+  .hint { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); font-size: 12px; color: #cfe3f3; background: rgba(6,18,28,.7); border: 1px solid rgba(255,255,255,.1); padding: 8px 14px; border-radius: 20px; pointer-events: none; transition: opacity .6s; white-space: nowrap; }
+
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  iframe.show { opacity: 1; pointer-events: auto; }
+  .veil { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; background: var(--bg); z-index: 5; text-align: center; padding: 24px; }
+  .veil.show { display: flex; }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.1); border-top-color: #22d3ee; border-right-color: #8b5cf6; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .veil small { color: #7d90a1; font-size: 13px; }
+  .veil .box { max-width: 360px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 26px 20px; }
+  .veil h2 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+  .veil p { font-size: 13px; color: #9db0c0; line-height: 1.55; margin-bottom: 18px; }
+  .btn { height: 46px; padding: 0 20px; border-radius: 12px; font-size: 15px; color: #fff; cursor: pointer; border: 1px solid transparent; background-image: linear-gradient(#0d1d2a, #0d1d2a), var(--grad); background-origin: border-box; background-clip: padding-box, border-box; }
+  .toast { position: absolute; left: 50%; bottom: calc(56px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: rgba(10,22,33,.95); border: 1px solid rgba(255,255,255,.1); color: #dbe7f1; font-size: 13px; padding: 10px 14px; border-radius: 12px; opacity: 0; transition: .3s; z-index: 30; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .fallback { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; color: #9db0c0; font-size: 14px; }
 </style>
 </head>
 <body>
 <header class="bar">
-  <img src="logo.png" alt="Inicio" id="logo" title="Inicio">
-  <button class="pick" id="pick" aria-expanded="false">
-    <span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 6l16 0" /> <path d="M4 12l16 0" /> <path d="M4 18l16 0" /> </svg><b id="current" style="font-weight:400">Elegí una app</b></span>
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" id="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 9l6 6l6 -6" /> </svg>
-  </button>
-  <button class="ext" id="ext" title="Abrir en pestaña nueva" aria-label="Abrir en pestaña nueva"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /> <path d="M11 13l9 -9" /> <path d="M15 4h5v5" /> </svg></button>
-  <nav class="drop" id="drop">
-<div class="grp">Local y atención</div>
-<button class="item" data-id="recepcion"><div class="ic cyan"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /> <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /> </svg></div><div class="grow"><div class="name">Control de Recepción</div><div class="desc">Ingresos, ventas y caja</div></div></button>
-<button class="item" data-id="videollamadas"><div class="ic cyan"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z" /> <path d="M3 6m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z" /> </svg></div><div class="grow"><div class="name">Videollamadas</div><div class="desc">Agenda por vendedor</div></div></button>
-<button class="item" data-id="tarjeta"><div class="ic cyan"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" /> <path d="M3 10l18 0" /> <path d="M7 15l.01 0" /> <path d="M11 15l2 0" /> </svg></div><div class="grow"><div class="name">Calculadora de tarjeta</div><div class="desc">1 pago, 6 y 12 cuotas</div></div></button>
-<div class="grp">Depósito y stock</div>
-<button class="item" data-id="stock"><div class="ic violet"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /> <path d="M12 12l8 -4.5" /> <path d="M12 12l0 9" /> <path d="M12 12l-8 -4.5" /> </svg></div><div class="grow"><div class="name">Conteo de Stock</div><div class="desc">Conteo diario y Depo 2</div></div></button>
-<div class="item soon"><div class="ic violet"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5" /> <path d="M3 9l4 0" /> </svg></div><div class="grow"><div class="name">Ingresos al depósito</div><div class="desc">Escaneo y carga</div></div><span class="badge">Próximamente</span></div>
-<div class="grp">Análisis</div>
-<button class="item" data-id="radar"><div class="ic pink"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9" /> <path d="M16 9a5 5 0 1 0 -7 7" /> <path d="M20.486 9a9 9 0 1 0 -11.482 11.495" /> </svg></div><div class="grow"><div class="name">Radar de precios</div><div class="desc">Competencia y Matriz BCG</div></div></button>
-  </nav>
+  <img src="logo.png" alt="Ir al mapa" id="logo" title="Ir al mapa">
+  <div class="now"><small id="where">Archipiélago</small><b id="current">Notebooks Pro</b></div>
+  <button class="ext" id="ext" title="Abrir en pestaña nueva" aria-label="Abrir en pestaña nueva"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-ic="external-link"></svg></button>
+  <button class="scroll-btn" id="pick" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-ic="map"></svg>Mapa</button>
 </header>
-<main>
-  <section class="home" id="home"><div class="wrap">
-    <div class="hello"><img src="logo.png" alt="Notebooks Pro"><p>Todas las herramientas en un solo lugar</p></div>
-    <div class="list">
-<div class="grp">Local y atención</div>
-<button class="item" data-id="recepcion"><div class="ic cyan"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /> <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /> </svg></div><div class="grow"><div class="name">Control de Recepción</div><div class="desc">Ingresos, ventas y caja</div></div></button>
-<button class="item" data-id="videollamadas"><div class="ic cyan"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z" /> <path d="M3 6m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z" /> </svg></div><div class="grow"><div class="name">Videollamadas</div><div class="desc">Agenda por vendedor</div></div></button>
-<button class="item" data-id="tarjeta"><div class="ic cyan"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" /> <path d="M3 10l18 0" /> <path d="M7 15l.01 0" /> <path d="M11 15l2 0" /> </svg></div><div class="grow"><div class="name">Calculadora de tarjeta</div><div class="desc">1 pago, 6 y 12 cuotas</div></div></button>
-<div class="grp">Depósito y stock</div>
-<button class="item" data-id="stock"><div class="ic violet"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /> <path d="M12 12l8 -4.5" /> <path d="M12 12l0 9" /> <path d="M12 12l-8 -4.5" /> </svg></div><div class="grow"><div class="name">Conteo de Stock</div><div class="desc">Conteo diario y Depo 2</div></div></button>
-<div class="item soon"><div class="ic violet"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5" /> <path d="M3 9l4 0" /> </svg></div><div class="grow"><div class="name">Ingresos al depósito</div><div class="desc">Escaneo y carga</div></div><span class="badge">Próximamente</span></div>
-<div class="grp">Análisis</div>
-<button class="item" data-id="radar"><div class="ic pink"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9" /> <path d="M16 9a5 5 0 1 0 -7 7" /> <path d="M20.486 9a9 9 0 1 0 -11.482 11.495" /> </svg></div><div class="grow"><div class="name">Radar de precios</div><div class="desc">Competencia y Matriz BCG</div></div></button>
-    </div>
-  </div></section>
-  <div class="loading" id="loading">Cargando…</div>
-  <section class="blocked" id="blocked"><div class="box">
+<main id="main">
+  <section class="world" id="world">
+    <div class="labels" id="labels"></div>
+    <div class="hint" id="hint">↕ Deslizá para recorrer · tocá una isla para entrar</div>
+    <div class="fallback" id="fallback">Tu navegador no muestra 3D. Usá el menú de arriba para entrar a cada app.</div>
+  </section>
+  <div class="veil" id="loading"><div class="spinner"></div><small>Navegando a la isla…</small></div>
+  <div class="veil" id="blocked"><div class="box">
     <h2 id="bTitle">App</h2>
-    <p>Esta app todavía se abre en una pestaña aparte. Pronto se va a ver acá adentro.</p>
-    <button id="bOpen">Abrir en pestaña nueva</button>
+    <p>Esta isla todavía se abre en una pestaña aparte. Pronto se va a ver acá adentro.</p>
+    <button class="btn" id="bOpen">Abrir en pestaña nueva</button>
+  </div></div>
+  <div class="toast" id="toast"></div>
+  <section class="chart" id="chart"><div class="parch">
+    <button class="close" id="chartClose" aria-label="Cerrar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-ic="x"></svg></button>
+    <h3>MAPA DE ISLAS</h3><div class="sub">Notebooks Pro · elegí tu destino</div>
+    <svg class="mini" id="mini" xmlns="http://www.w3.org/2000/svg"></svg>
+    <button class="back" id="chartHome">⚓ Volver al archipiélago</button>
   </div></section>
 </main>
-<script>
-const APPS = {
-  "recepcion": { embed: false, name: "Control de Recepción", url: "https://script.google.com/macros/s/AKfycbyfQ_w-g1abfykyn-FOmMQ6bEOsCSlp6zxupY7ff2QHPqDZ7lZ1mBiTncorClt-Yk9fEg/exec" },
-  "videollamadas": { embed: false, name: "Videollamadas", url: "https://script.google.com/macros/s/AKfycbx4vL7yMerdFaVeUgnFW5ai0uFSFMdq_YIe5FcN-k1l187QCvsCgZ2nflalH7H4SzId/exec" },
-  "tarjeta": { embed: false, name: "Calculadora de tarjeta", url: "https://script.google.com/macros/s/AKfycbwBvICjbd868e8nuFXYAa8b5Exuib_QigZ6HyKRF_-tvSUqmqIiNn21H6yDOYzLfyao/exec" },
-  "stock": { embed: true, name: "Conteo de Stock", url: "https://controlarulo.netlify.app" },
-  "radar": { embed: false, name: "Radar de precios", url: "https://script.google.com/macros/s/AKfycbxxfAzGHurYE1Ycyu45uFG8XlJQhcg2vBWtG4pTBtL_f7z-D3cQTZ7CZCEw40qnGUFC/exec" }
-};
-const drop = document.getElementById('drop'), pick = document.getElementById('pick'), chev = document.getElementById('chev');
-const home = document.getElementById('home'), main = document.querySelector('main'), current = document.getElementById('current');
-const ext = document.getElementById('ext'), loading = document.getElementById('loading');
-const blocked = document.getElementById('blocked');
-document.getElementById('bOpen').onclick = () => active && window.open(APPS[active].url, '_blank', 'noopener');
-const frames = {};
-let active = null;
 
-function toggle(open) {
-  open = open ?? !drop.classList.contains('open');
-  drop.classList.toggle('open', open);
-  pick.setAttribute('aria-expanded', String(open));
-  chev.style.transform = open ? 'rotate(180deg)' : '';
+<script type="module">
+import * as THREE from './three.module.min.js';
+
+/* =========================================================
+   LISTA DE ISLAS — para agregar una app, sumá una línea acá.
+   embed: true  → se abre adentro de la app
+   embed: false → muestra el botón "Abrir en pestaña nueva"
+   url: null    → isla en construcción (Próximamente)
+   build: cabin | shop | office | tower | warehouse | crane | antenna
+   ========================================================= */
+const ZONES = [
+  { name: "Ventas y atención", apps: [
+    { id: "videollamadas", name: "Videollamadas", desc: "Agenda por vendedor", icon: "video", build: "cabin", color: "#22d3ee", embed: false,
+      url: "https://script.google.com/macros/s/AKfycbx4vL7yMerdFaVeUgnFW5ai0uFSFMdq_YIe5FcN-k1l187QCvsCgZ2nflalH7H4SzId/exec" },
+    { id: "tarjeta", name: "Calculadora de tarjeta", short: "Calculadora", desc: "1 pago, 6 y 12 cuotas", icon: "credit-card", build: "shop", color: "#22d3ee", embed: false,
+      url: "https://script.google.com/macros/s/AKfycbwBvICjbd868e8nuFXYAa8b5Exuib_QigZ6HyKRF_-tvSUqmqIiNn21H6yDOYzLfyao/exec" },
+    { id: "facturas", name: "Facturas", desc: "Pedidos y facturas", icon: "file-invoice", build: "office", color: "#38bdf8", embed: true,
+      url: "https://serviciotecniconotebookspro.ar/pedidos/index.php#nuevo" },
+    { id: "ia", name: "IA Ayuda", desc: "Ayuda para vendedores", icon: "robot", build: "tower", color: "#c084fc", embed: true,
+      url: "https://analysts-european-bits-nikon.trycloudflare.com/vendedor" },
+  ]},
+  { name: "Depósito y stock", apps: [
+    { id: "stock", name: "Conteo de Stock", desc: "Conteo diario y Depo 2", icon: "box", build: "warehouse", color: "#a78bfa", embed: true,
+      url: "https://controlarulo.netlify.app" },
+    { id: "ingresos", name: "Ingresos al depósito", desc: "Escaneo y carga", icon: "truck-delivery", build: "crane", color: "#a78bfa", url: null },
+  ]},
+  { name: "Análisis", apps: [
+    { id: "radar", name: "Radar de precios", desc: "Competencia y Matriz BCG", icon: "radar", build: "antenna", color: "#f472b6", embed: false,
+      url: "https://script.google.com/macros/s/AKfycbxxfAzGHurYE1Ycyu45uFG8XlJQhcg2vBWtG4pTBtL_f7z-D3cQTZ7CZCEw40qnGUFC/exec" },
+  ]},
+];
+/* ========================================================= */
+
+const ICONS = {"menu-2": "<path d=\"M4 6l16 0\" /> <path d=\"M4 12l16 0\" /> <path d=\"M4 18l16 0\" />", "chevron-down": "<path d=\"M6 9l6 6l6 -6\" />", "external-link": "<path d=\"M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6\" /> <path d=\"M11 13l9 -9\" /> <path d=\"M15 4h5v5\" />", "map": "<path d=\"M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13\" /> <path d=\"M9 4v13\" /> <path d=\"M15 7v13\" />", "video": "<path d=\"M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z\" /> <path d=\"M3 6m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z\" />", "credit-card": "<path d=\"M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z\" /> <path d=\"M3 10l18 0\" /> <path d=\"M7 15l.01 0\" /> <path d=\"M11 15l2 0\" />", "box": "<path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\" /> <path d=\"M12 12l8 -4.5\" /> <path d=\"M12 12l0 9\" /> <path d=\"M12 12l-8 -4.5\" />", "radar": "<path d=\"M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9\" /> <path d=\"M16 9a5 5 0 1 0 -7 7\" /> <path d=\"M20.486 9a9 9 0 1 0 -11.482 11.495\" />", "file-invoice": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /> <path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /> <path d=\"M9 7l1 0\" /> <path d=\"M9 13l6 0\" /> <path d=\"M13 17l2 0\" />", "robot": "<path d=\"M6 4m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z\" /> <path d=\"M12 2v2\" /> <path d=\"M9 12v9\" /> <path d=\"M15 12v9\" /> <path d=\"M5 16l4 -2\" /> <path d=\"M15 14l4 2\" /> <path d=\"M9 18h6\" /> <path d=\"M10 8v.01\" /> <path d=\"M14 8v.01\" />", "truck-delivery": "<path d=\"M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5\" /> <path d=\"M3 9l4 0\" />", "x": "<path d=\"M18 6l-12 12\" /> <path d=\"M6 6l12 12\" />"};
+const $ = id => document.getElementById(id);
+const svgIc = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+document.querySelectorAll('[data-ic]').forEach(s => s.innerHTML = ICONS[s.dataset.ic]);
+const APPS = {}; const LIST = [];
+ZONES.forEach(z => z.apps.forEach((a, i) => { APPS[a.id] = a; LIST.push({ a, zone: z.name, first: i === 0 }); }));
+
+/* ---------- mapa pergamino ---------- */
+function buildChart() {
+  const W = 360, step = 92, top = 40, zg = 34, H = top + LIST.length * step + ZONES.length * zg + 30;
+  const mini = $('mini'); mini.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let o = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" stroke="#7a5426" stroke-opacity=".18" stroke-width="1.5"/></pattern></defs>`;
+  for (let i = 0; i < 14; i++) { const x = 20 + (i * 83) % (W - 40), y = 30 + (i * 137) % (H - 60); o += `<path d="M${x} ${y} q6 -4 12 0 t12 0" fill="none" stroke="#7a5426" stroke-opacity=".35" stroke-width="1.2"/>`; }
+  let zc = 0; const P = LIST.map((it, k) => { if (it.first) zc++; return { it, x: k % 2 ? 250 : 110, y: top + k * step + zc * zg }; });
+  o += `<path d="${P.map((p, k) => (k ? 'L' : 'M') + p.x + ' ' + p.y).join(' ')}" fill="none" stroke="#8a3b12" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>`;
+  P.forEach(({ it, x, y }, k) => {
+    const a = it.a, soon = !a.url;
+    if (it.first) o += `<text x="${W / 2}" y="${y - 40}" text-anchor="middle" style="font: italic 700 10px Georgia, serif; letter-spacing: 2px; fill: #8a3b12">~ ${it.zone.toUpperCase()} ~</text>`;
+    const rx = 30 + (k % 3) * 3, ry = 19;
+    o += `<g class="isle${soon ? ' soon' : ''}" data-id="${a.id}" tabindex="${soon ? -1 : 0}" role="button" aria-label="${a.name}">
+      <ellipse cx="${x}" cy="${y}" rx="${rx + 9}" ry="${ry + 7}" fill="none" stroke="#7a5426" stroke-opacity=".35" stroke-dasharray="2 4"/>
+      <path class="inkb" d="M${x - rx} ${y} C${x - rx} ${y - ry - 4} ${x + rx - 6} ${y - ry - 2} ${x + rx} ${y - 3} C${x + rx + 4} ${y + ry} ${x - rx + 8} ${y + ry + 3} ${x - rx} ${y}Z" fill="#dcc08a" stroke="#5a2e0e" stroke-width="1.6"/>
+      <path d="M${x - rx} ${y} C${x - rx} ${y - ry - 4} ${x + rx - 6} ${y - ry - 2} ${x + rx} ${y - 3} C${x + rx + 4} ${y + ry} ${x - rx + 8} ${y + ry + 3} ${x - rx} ${y}Z" fill="url(#hatch)"/>
+      <g transform="translate(${x - 10} ${y - 12}) scale(.85)" fill="none" stroke="${soon ? '#8a7a60' : '#5a2e0e'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[a.icon]}</g>
+      <text x="${x}" y="${y + ry + 20}" text-anchor="middle" style="font: 700 13px Georgia, serif; fill: #4a2f14">${a.short || a.name}</text>
+      <text x="${x}" y="${y + ry + 33}" text-anchor="middle" style="font: italic 10px Georgia, serif; fill: #7a5426">${soon ? 'en construcción' : a.desc}</text>
+      <g class="pin" data-pin="${a.id}" style="display:none" transform="translate(${x + rx - 2} ${y - ry - 6})"><path d="M0 0 c-7 -10 -7 -18 0 -18 c7 0 7 8 0 18z" fill="#b8321a" stroke="#5a2e0e"/><circle cx="0" cy="-12" r="2.6" fill="#f5e6c0"/></g>
+      <g class="xmark" data-x="${a.id}" style="display:none" transform="translate(${x - rx - 4} ${y - ry})"><path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="#2f7a3a" stroke-width="3" stroke-linecap="round"/></g>
+    </g>`;
+  });
+  o += `<g transform="translate(${W - 34} 36)"><circle r="20" fill="none" stroke="#7a5426" stroke-width="1.2"/><path d="M0 -24 L5 0 L0 24 L-5 0Z" fill="#8a3b12"/><path d="M-24 0 L0 -4 L24 0 L0 4Z" fill="#5a2e0e" opacity=".7"/><text y="-28" text-anchor="middle" style="font: 700 9px Georgia, serif; fill: #5a2e0e">N</text></g>`;
+  mini.innerHTML = o;
+  mini.querySelectorAll('.isle').forEach(g => {
+    const go = () => { const I = APPS[g.dataset.id]; if (!I.url) { toast('Esta isla está en construcción 🏗️'); return; } closeChart(); enter(g.dataset.id); };
+    g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  });
+}
+function refreshChart() {
+  document.querySelectorAll('#mini [data-pin]').forEach(p => p.style.display = p.dataset.pin === active ? '' : 'none');
+  document.querySelectorAll('#mini [data-x]').forEach(p => p.style.display = frames[p.dataset.x] && p.dataset.x !== active ? '' : 'none');
+}
+function openChart() { refreshChart(); $('chart').classList.add('open'); $('pick').setAttribute('aria-expanded', 'true'); buzz(); }
+function closeChart() { $('chart').classList.remove('open'); $('pick').setAttribute('aria-expanded', 'false'); }
+
+/* ---------- escena 3D ---------- */
+const world = $('world'), labelsEl = $('labels');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+} catch (e) { renderer = null; }
+const scene = new THREE.Scene();
+const SKY = new THREE.Color('#1d5b80');
+scene.background = SKY;
+scene.fog = new THREE.Fog(SKY, 30, 75);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  world.prepend(renderer.domElement);
+} else { $('fallback').style.display = 'flex'; }
+
+scene.add(new THREE.HemisphereLight('#cdeeff', '#0b3a4a', 1.2));
+const sun = new THREE.DirectionalLight('#ffe7c2', 2.1);
+sun.position.set(12, 22, 8); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 60 });
+scene.add(sun); scene.add(sun.target);
+const rim = new THREE.DirectionalLight('#8b5cf6', .55); rim.position.set(-10, 6, -12); scene.add(rim);
+
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .85, metalness: 0, ...o });
+
+function palm(g, x, z, s = 1) {
+  const p = new THREE.Group(); p.position.set(x, .7, z);
+  const bend = (Math.random() - .5) * .5;
+  let px = 0, py = 0;
+  for (let i = 0; i < 5; i++) {
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(.05 * s, .07 * s, .3 * s, 7), mat(i % 2 ? '#8b6239' : '#7a5230'));
+    px += bend * .06 * i; py += .28 * s; seg.position.set(px, py, 0); seg.rotation.z = -bend * .25 * i; seg.castShadow = true; p.add(seg);
+  }
+  const leafMat = new THREE.MeshStandardMaterial({ color: '#2fa35a', roughness: .8, side: THREE.DoubleSide });
+  for (let i = 0; i < 7; i++) {
+    const leaf = new THREE.Mesh(new THREE.ConeGeometry(.13 * s, .85 * s, 4, 1, true), leafMat);
+    const a = i / 7 * Math.PI * 2;
+    leaf.position.set(px + Math.cos(a) * .32 * s, py + .02, Math.sin(a) * .32 * s);
+    leaf.rotation.set(Math.sin(a) * 1.25, 0, -Math.cos(a) * 1.25); leaf.scale.z = .35; leaf.castShadow = true;
+    p.add(leaf);
+  }
+  const nut = new THREE.Mesh(new THREE.SphereGeometry(.07 * s, 8, 6), mat('#6b4a2a')); nut.position.set(px, py - .05, .06); p.add(nut);
+  p.userData.sway = Math.random() * 6; g.add(p);
+}
+
+/* mar */
+const SEA_W = 60, STEP = 7.5, ZGAP = 3;
+const pathLen = LIST.length * STEP + ZONES.length * ZGAP + 20;
+const seaGeo = new THREE.PlaneGeometry(SEA_W, pathLen + 40, 48, Math.round((pathLen + 40) / 1.4));
+seaGeo.rotateX(-Math.PI / 2);
+const seaBase = seaGeo.attributes.position.array.slice();
+const sea = new THREE.Mesh(seaGeo, new THREE.MeshStandardMaterial({ color: '#0f6f9c', roughness: .18, metalness: .35, flatShading: true, transparent: true, opacity: .9 }));
+sea.position.z = -pathLen / 2 + 10; sea.receiveShadow = true; scene.add(sea);
+const deep = new THREE.Mesh(new THREE.PlaneGeometry(SEA_W, pathLen + 40), new THREE.MeshBasicMaterial({ color: '#063a52' }));
+deep.rotation.x = -Math.PI / 2; deep.position.set(0, -1.2, sea.position.z); scene.add(deep);
+
+/* islas */
+const islands = []; let zi = 0;
+function tree(g, x, z, s = 1) {
+  if (Math.random() < .6) return palm(g, x, z, s);
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(.06 * s, .09 * s, .5 * s, 5), mat('#7a5230'));
+  t.position.set(x, .25 * s + .72, z); t.castShadow = true; g.add(t);
+  const l = new THREE.Mesh(Math.random() < .5 ? new THREE.ConeGeometry(.38 * s, .9 * s, 10) : new THREE.IcosahedronGeometry(.42 * s, 1), mat(Math.random() < .5 ? '#2f9a57' : '#2a8a4e'));
+  l.position.set(x, .95 * s + .72, z); l.castShadow = true; g.add(l);
+}
+function building(type, c, soon) {
+  const g = new THREE.Group(), C = new THREE.Color(soon ? '#8a8f94' : c);
+  const wall = mat('#f1e6c8'), acc = mat(C, { emissive: C, emissiveIntensity: soon ? 0 : .25 }), dark = mat('#0b2233');
+  const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; g.add(b); return b; };
+  if (type === 'cabin') {
+    box(1.1, .7, .9, wall, 0, .35);
+    const r = new THREE.Mesh(new THREE.ConeGeometry(.9, .6, 4), acc); r.position.y = 1; r.rotation.y = Math.PI / 4; r.castShadow = true; g.add(r);
+    box(.3, .4, .02, dark, 0, .25, .46);
+  } else if (type === 'shop') {
+    box(1.3, .75, .9, wall, 0, .375);
+    box(1.45, .12, .5, acc, 0, .82, .35).rotation.x = -.35;
+    box(.35, .45, .02, dark, -.3, .25, .46); box(.4, .25, .02, dark, .3, .45, .46);
+  } else if (type === 'office') {
+    box(.8, 1.9, .8, wall, 0, .95);
+    for (let r = 0; r < 4; r++) for (let s = -1; s <= 1; s += 2) { box(.18, .18, .02, acc, s * .18, .45 + r * .38, .41); box(.02, .18, .18, acc, .41, .45 + r * .38, s * .18); }
+  } else if (type === 'tower') {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(.22, .3, 1.6, 8), wall); p.position.y = .8; p.castShadow = true; g.add(p);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.42, 12, 10), dark); head.position.y = 1.9; head.castShadow = true; g.add(head);
+    const eye = new THREE.MeshStandardMaterial({ color: C, emissive: C, emissiveIntensity: soon ? 0 : 1.2 });
+    [-.14, .14].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 8), eye); e.position.set(x, 1.95, .37); g.add(e); });
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .4), wall); ant.position.y = 2.45; g.add(ant);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 8), eye); bulb.position.y = 2.7; bulb.userData.blink = true; g.add(bulb);
+  } else if (type === 'warehouse') {
+    box(1.8, .8, 1.1, wall, 0, .4);
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(.56, .56, 1.8, 10, 1, false, 0, Math.PI), acc);
+    r.rotation.z = Math.PI / 2; r.rotation.y = Math.PI / 2; r.position.y = .8; r.rotation.set(0, 0, Math.PI / 2); r.position.y = .8; r.castShadow = true; g.add(r);
+    box(.7, .55, .02, dark, 0, .28, .56);
+    box(.3, .3, .3, mat('#c9a24a'), 1.15, .15, .3); box(.3, .3, .3, mat('#c9a24a'), 1.15, .45, .3); box(.3, .3, .3, mat('#c9a24a'), -1.15, .15, .2);
+  } else if (type === 'crane') {
+    const y = mat('#c9a24a');
+    box(.14, 2.2, .14, y, 0, 1.1); box(1.6, .1, .1, y, .55, 2.2); box(.04, .7, .04, mat('#555'), 1.2, 1.8);
+    box(.35, .3, .35, mat('#8a7a55'), 1.2, 1.35); box(.7, .45, .7, mat('#8a7a55'), -.6, .22, .2);
+  } else if (type === 'antenna') {
+    const legs = mat('#f1e6c8');
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; const l = new THREE.Mesh(new THREE.CylinderGeometry(.03, .05, 2, 5), legs); l.position.set(Math.cos(a) * .22, 1, Math.sin(a) * .22); l.rotation.set(Math.sin(a) * .12, 0, -Math.cos(a) * .12); l.castShadow = true; g.add(l); }
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(.45, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2.6), acc);
+    dish.position.y = 2.1; dish.rotation.x = -Math.PI / 2.4; dish.castShadow = true; g.add(dish); dish.userData.spin = true;
+    for (let k = 0; k < 3; k++) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.5, .025, 6, 32), new THREE.MeshBasicMaterial({ color: C, transparent: true, opacity: 0 })); ring.position.y = 2.2; ring.rotation.x = Math.PI / 2; ring.userData.wave = k; g.add(ring); }
+  }
+  return g;
+}
+function makeBoat() {
+  const g = new THREE.Group();
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(.9, .22, .38), mat('#8a5a2b')); hull.position.y = .11; hull.castShadow = true; g.add(hull);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .9), mat('#e9d9a8')); mast.position.y = .6; g.add(mast);
+  const sailGeo = new THREE.BufferGeometry(); sailGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, .25, 0, 0, 1, 0, .45, .25, 0], 3)); sailGeo.computeVertexNormals();
+  const sail = new THREE.Mesh(sailGeo, new THREE.MeshStandardMaterial({ color: '#ffffff', side: THREE.DoubleSide, flatShading: true })); sail.position.x = .02; g.add(sail);
+  return g;
+}
+
+LIST.forEach((it, k) => {
+  if (it.first) zi++;
+  const a = it.a, soon = !a.url;
+  const x = (k % 2 ? 1 : -1) * 1.9, z = -(k * STEP + zi * ZGAP);
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const r = 2.1 + (k % 3) * .15;
+  const seed = k * 12.9898;
+  const noise = a => 1 + Math.sin(a * 3 + seed) * .07 + Math.sin(a * 5 + seed * 1.7) * .05 + Math.sin(a * 9 + seed * .3) * .025;
+  function organic(profile, color, ry = 0) {
+    const geo = new THREE.LatheGeometry(profile.slice().reverse().map(([x, y]) => new THREE.Vector2(x, y)), 64);
+    const pa = geo.attributes.position;
+    for (let i = 0; i < pa.count; i++) {
+      const x = pa.getX(i), z = pa.getZ(i), ang = Math.atan2(z, x), n = noise(ang);
+      pa.setX(i, x * n); pa.setZ(i, z * n * .92);
+    }
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: .95 }));
+    m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m;
+  }
+  // playa: entra al agua en pendiente suave
+  organic([[0, .55], [r * .7, .55], [r * .92, .45], [r * 1.05, .25], [r * 1.18, .02], [r * 1.3, -.35], [0, -.35]], soon ? '#c2b996' : '#f0dcaa');
+  // agua clara alrededor
+  const shallow = new THREE.Mesh(new THREE.CircleGeometry(r * 1.75, 48), new THREE.MeshBasicMaterial({ color: '#5fd4e8', transparent: true, opacity: .22, depthWrite: false }));
+  shallow.rotation.x = -Math.PI / 2; shallow.position.y = .06; shallow.scale.set(1, .9, 1); g.add(shallow);
+  const foamGeo = new THREE.RingGeometry(r * 1.16, r * 1.34, 64);
+  { const fp = foamGeo.attributes.position; for (let i = 0; i < fp.count; i++) { const x = fp.getX(i), y = fp.getY(i), n = noise(Math.atan2(y, x)); fp.setX(i, x * n); fp.setY(i, y * n * .92); } }
+  const foam = new THREE.Mesh(foamGeo, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .35, depthWrite: false }));
+  foam.rotation.x = -Math.PI / 2; foam.position.y = .1; g.add(foam);
+  // pasto: loma redondeada
+  organic([[0, .95], [r * .3, .93], [r * .55, .85], [r * .72, .7], [r * .8, .56], [r * .82, .5], [0, .5]], soon ? '#6d8a72' : '#3aa864', .4);
+  const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(.35, 0), mat('#8a9aa3')); rock.position.set(r * .95, .4, .7); rock.castShadow = true; g.add(rock);
+  tree(g, -r + .8, -.5, 1); tree(g, -r + 1.3, .7, .8); tree(g, r - .9, -.8, .9);
+  const b = building(a.build, a.color, soon); b.position.set(0, .92, .1); g.add(b);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(r * 1.45, .06, 8, 64), new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0 }));
+  halo.rotation.x = Math.PI / 2; halo.position.y = .05; halo.scale.set(1.1, 1, 1); g.add(halo);
+  const flag = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.2), mat('#e9d9a8')); pole.position.y = .6; flag.add(pole);
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(.5, .3), new THREE.MeshStandardMaterial({ color: '#34d399', emissive: '#34d399', emissiveIntensity: .5, side: THREE.DoubleSide }));
+  cloth.position.set(.26, 1.05, 0); flag.add(cloth);
+  flag.position.set(r * .55, .8, -.5); flag.visible = false; g.add(flag);
+  g.traverse(o => { if (o.isMesh) o.userData.island = a.id; });
+  scene.add(g);
+  islands.push({ id: a.id, a, g, halo, flag, cloth, soon, k, foam, base: Math.random() * 6 });
+
+  const lab = document.createElement('div');
+  lab.className = 'lab' + (soon ? ' soon' : ''); lab.style.setProperty('--c', a.color); lab.dataset.id = a.id;
+  lab.innerHTML = `${svgIc(a.icon, 18)}<div><div class="t1">${a.short || a.name}</div><div class="t2">${soon ? 'Próximamente' : a.desc}</div></div><span class="run">EN CURSO</span>`;
+  labelsEl.appendChild(lab); islands[islands.length - 1].lab = lab;
+  if (it.first) {
+    const zl = document.createElement('div'); zl.className = 'zl'; zl.textContent = it.zone.toUpperCase();
+    labelsEl.appendChild(zl); islands[islands.length - 1].zl = zl;
+  }
+});
+const clouds = [];
+for (let i = 0; i < 9; i++) {
+  const c = new THREE.Group(), cm = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, transparent: true, opacity: .8, flatShading: true });
+  for (let j = 0; j < 4; j++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.6 + Math.random() * .5, 1), cm); b.position.set(j * .7 - 1, Math.random() * .3, Math.random() * .4); b.scale.y = .7; c.add(b); }
+  c.position.set((i % 2 ? 1 : -1) * (5.5 + Math.random() * 3), 5 + Math.random() * 1.5, -i * (pathLen / 9) + 2); c.scale.setScalar(.7);
+  c.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  c.userData.v = (i % 2 ? 1 : -1) * (.05 + Math.random() * .08); c.userData.x0 = c.position.x; scene.add(c); clouds.push(c);
+}
+const birds = [];
+for (let i = 0; i < 4; i++) {
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute([-.25, .05, 0, 0, 0, 0, .25, .05, 0], 3));
+  const bird = new THREE.Line(bg, new THREE.LineBasicMaterial({ color: '#f4f8fb' }));
+  bird.userData = { r: 3 + i, sp: .3 + i * .07, ph: i * 1.7, cz: -i * 9 - 4 }; scene.add(bird); birds.push(bird);
+}
+const boat = makeBoat(); scene.add(boat);
+const firstI = islands[0].g.position;
+boat.position.set(firstI.x + 3.2, 0, firstI.z + 1.6);
+let boatTarget = boat.position.clone();
+
+/* cámara */
+const minZ = islands[islands.length - 1].g.position.z + 2, maxZ = 3;
+let camZ = 2.5, camZv = 0, camYaw = 0, targetYaw = 0;
+let fly = null; // {from,to,t,dur,done}
+const camOffset = new THREE.Vector3(0, 15, 15);
+function placeCamera(z, yaw, extra = 0, lx = 0) {
+  const off = camOffset.clone().multiplyScalar(1 - extra * .85);
+  off.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+  const look = new THREE.Vector3(lx, .8 * extra, z - 3 * (1 - extra));
+  camera.position.copy(look).add(off);
+  camera.lookAt(look);
+}
+
+/* resize */
+function resize() {
+  const w = world.clientWidth, h = world.clientHeight;
+  if (!renderer || !w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w < h ? 46 : 38; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(world); resize();
+
+/* gestos */
+let drag = null, moved = 0;
+world.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, z: camZ, yaw: targetYaw, t: performance.now() }; moved = 0; camZv = 0; });
+window.addEventListener('pointermove', e => {
+  if (!drag || fly) return;
+  const dy = e.clientY - drag.y, dx = e.clientX - drag.x; moved = Math.max(moved, Math.hypot(dx, dy));
+  const nz = drag.z + dy * .045;
+  camZv = (nz - camZ); camZ = Math.max(minZ, Math.min(maxZ, nz));
+  targetYaw = Math.max(-.6, Math.min(.6, drag.yaw - dx * .004));
+  if (moved > 8) $('hint').style.opacity = 0;
+});
+window.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const wasTap = moved < 8; drag = null;
+  if (wasTap && e.target.closest('.world') && !e.target.closest('.lab')) pickAt(e.clientX, e.clientY);
+});
+world.addEventListener('wheel', e => { e.preventDefault(); camZ = Math.max(minZ, Math.min(maxZ, camZ - e.deltaY * .012)); $('hint').style.opacity = 0; }, { passive: false });
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pickAt(x, y) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(islands.map(i => i.g), true).find(h => h.object.userData.island);
+  if (hit) tapIsland(hit.object.userData.island);
+}
+labelsEl.addEventListener('click', e => { const l = e.target.closest('.lab'); if (l) tapIsland(l.dataset.id); });
+
+/* loop */
+let last = performance.now(); const t0 = last; const tmp = new THREE.Vector3();
+function frame() {
+  requestAnimationFrame(frame);
+  if (!renderer || world.classList.contains('hide') && !fly) return;
+  const now = performance.now(), t = (now - t0) / 1000, dt = Math.min((now - last) / 1000, .25); last = now;
+  const p = seaGeo.attributes.position.array;
+  for (let i = 0; i < p.length; i += 3) { const x = seaBase[i], z = seaBase[i + 2]; p[i + 1] = Math.sin(x * .55 + t * 1.1) * .12 + Math.cos(z * .45 + t * .9) * .12; }
+  seaGeo.attributes.position.needsUpdate = true; seaGeo.computeVertexNormals();
+  islands.forEach(I => {
+    I.g.position.y = Math.sin(t * .9 + I.base) * .03;
+    const fs = 1 + Math.sin(t * 1.4 + I.base) * .035; I.foam.scale.set(fs, fs, 1); I.foam.material.opacity = .22 + Math.sin(t * 1.4 + I.base) * .12;
+    I.halo.material.opacity = I.open ? .55 + Math.sin(t * 3) * .35 : (I.hover ? .6 : 0);
+    if (I.flag.visible) I.cloth.rotation.y = Math.sin(t * 4 + I.k) * .35;
+    I.g.traverse(o => {
+      if (o.userData.sway !== undefined) o.rotation.z = Math.sin(t * 1.2 + o.userData.sway) * .04;
+      if (o.userData.blink) o.material.emissiveIntensity = (Math.sin(t * 5) > 0 ? 1.5 : .2);
+      if (o.userData.spin) o.rotation.z = Math.sin(t * .7) * .6;
+      if (o.userData.wave !== undefined) { const ph = ((t * .6 + o.userData.wave / 3) % 1); o.scale.setScalar(.6 + ph * 2.2); o.material.opacity = (1 - ph) * .7; }
+    });
+  });
+  clouds.forEach(c => { c.position.x = c.userData.x0 + Math.sin(t * c.userData.v * 3) * 1.2; });
+  birds.forEach(b => { const u = b.userData, a = t * u.sp + u.ph; b.position.set(Math.cos(a) * u.r, 4.5 + Math.sin(a * 2) * .3, u.cz + Math.sin(a) * u.r * .6); b.rotation.y = -a; const f = Math.sin(t * 8 + u.ph) * .12; const pa = b.geometry.attributes.position; pa.setY(0, f); pa.setY(2, f); pa.needsUpdate = true; });
+  boat.position.lerp(boatTarget, 1 - Math.pow(.15, dt));
+  boat.position.y = Math.sin(t * 2) * .05 + .02;
+  boat.rotation.z = Math.sin(t * 1.6) * .08;
+  const dir = tmp.copy(boatTarget).sub(boat.position); if (dir.lengthSq() > .01) boat.rotation.y = Math.atan2(-dir.z, dir.x);
+
+  if (fly) {
+    fly.t = Math.min(1, fly.t + dt / fly.dur);
+    const e = fly.t < .5 ? 4 * fly.t ** 3 : 1 - Math.pow(-2 * fly.t + 2, 3) / 2;
+    camZ = fly.fromZ + (fly.toZ - fly.fromZ) * e;
+    camYaw = fly.fromYaw + (fly.toYaw - fly.fromYaw) * e;
+    placeCamera(camZ, camYaw, fly.zoomFrom + (fly.zoomTo - fly.zoomFrom) * e, (fly.lxFrom || 0) + ((fly.lxTo || 0) - (fly.lxFrom || 0)) * e);
+    if (fly.t >= 1) { const d = fly.done; fly = null; d && d(); }
+  } else {
+    if (!drag && Math.abs(camZv) > .001) { camZ = Math.max(minZ, Math.min(maxZ, camZ + camZv)); camZv *= .92; }
+    camYaw += (targetYaw - camYaw) * .08;
+    placeCamera(camZ, camYaw, 0);
+  }
+  sun.position.set(12, 22, camZ + 8); sun.target.position.set(0, 0, camZ - 4);
+
+  renderer.render(scene, camera);
+
+  const w = world.clientWidth, h = world.clientHeight;
+  islands.forEach(I => {
+    tmp.copy(I.g.position); tmp.y -= .4; tmp.z += 2.4; tmp.project(camera);
+    const vis = tmp.z < 1 && tmp.y > -1.3 && tmp.y < 1.2;
+    I.lab.style.opacity = vis && !fly ? 1 : 0;
+    I.lab.style.transform = `translate(${(tmp.x * .5 + .5) * w}px, ${(-tmp.y * .5 + .5) * h}px) translate(-50%, 0)`;
+    if (I.zl) {
+      tmp.set(0, 0, I.g.position.z + (STEP + ZGAP) / 2 + 1.2).project(camera);
+      I.zl.style.opacity = tmp.z < 1 && tmp.y > -1.2 && tmp.y < 1.1 && !fly ? 1 : 0;
+      I.zl.style.transform = `translate(${(tmp.x * .5 + .5) * w}px, ${(-tmp.y * .5 + .5) * h}px) translate(-50%, -50%)`;
+    }
+  });
+}
+placeCamera(camZ, 0); frame();
+
+/* ---------- navegación ---------- */
+const pick = $('pick'), main = $('main');
+const current = $('current'), ext = $('ext'), loading = $('loading'), blocked = $('blocked');
+const frames = {}; let active = null, busy = false;
+const byId = id => islands.find(i => i.id === id);
+
+function toggle(open) { open = open ?? !$('chart').classList.contains('open'); open ? openChart() : closeChart(); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+function hideAll() { Object.values(frames).forEach(f => f.classList.remove('show')); blocked.classList.remove('show'); loading.classList.remove('show'); }
+function buzz() { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }
+
+function tapIsland(id) {
+  const I = byId(id); if (!I) return;
+  if (I.soon) { buzz(); toast('Esta isla está en construcción 🏗️'); return; }
+  enter(id);
+}
+function enter(id) {
+  if (busy || !APPS[id] || !APPS[id].url) return;
+  closeChart(); buzz();
+  const I = byId(id);
+  if (world.classList.contains('hide') || !renderer) return showApp(id);
+  busy = true;
+  const p = I.g.position;
+  boatTarget = new THREE.Vector3(p.x + (p.x < 0 ? 3.1 : -3.1), 0, p.z + 1.4);
+  const yaw = p.x < 0 ? .35 : -.35;
+  fly = { t: 0, dur: .9, fromZ: camZ, toZ: p.z + 3, fromYaw: camYaw, toYaw: yaw * .5, zoomFrom: 0, zoomTo: 0, done: () => {
+    fly = { t: 0, dur: .8, fromZ: p.z + 3, toZ: p.z, fromYaw: yaw * .5, toYaw: yaw, zoomFrom: 0, zoomTo: .8, lxFrom: 0, lxTo: p.x, done: () => { showApp(id); busy = false; camZ = p.z + 3; targetYaw = 0; camYaw = 0; } };
+  }};
 }
 function showApp(id) {
-  const app = APPS[id]; if (!app) return;
-  active = id;
-  home.classList.add('hide');
-  Object.values(frames).forEach(f => f.classList.remove('show'));
-  blocked.classList.remove('show'); loading.classList.remove('show');
-  if (!app.embed) {
-    document.getElementById('bTitle').textContent = app.name;
-    blocked.classList.add('show');
-  } else if (!frames[id]) {
-    const f = document.createElement('iframe');
-    f.src = app.url;
-    f.allow = 'camera; microphone; clipboard-read; clipboard-write; autoplay; fullscreen';
+  const app = APPS[id]; active = id; hideAll();
+  world.classList.add('hide');
+  if (!app.embed) { $('bTitle').textContent = app.name; blocked.classList.add('show'); }
+  else { if (!frames[id]) makeFrame(id, true); frames[id].classList.add('show'); markOpen(id); }
+  current.textContent = app.name; $('where').textContent = 'Isla · ' + (LIST.find(x => x.a.id === id)?.zone || ''); ext.classList.add('show');
+  history.replaceState(null, '', '#' + id); save();
+}
+function makeFrame(id, withLoader) {
+  const f = document.createElement('iframe');
+  f.src = APPS[id].url;
+  f.allow = 'camera; microphone; clipboard-read; clipboard-write; autoplay; fullscreen';
+  if (withLoader) {
     loading.classList.add('show');
-    f.onload = () => loading.classList.remove('show');
-    main.appendChild(f); frames[id] = f;
+    const tip = setTimeout(() => { if (active === id) toast('¿No carga? Tocá ↗ arriba para abrirla aparte'); }, 7000);
+    f.onload = () => { clearTimeout(tip); if (active === id) loading.classList.remove('show'); };
   }
-  if (frames[id]) frames[id].classList.add('show');
-  current.textContent = app.name;
-  ext.classList.add('show');
-  document.querySelectorAll('button.item').forEach(b => b.classList.toggle('active', b.dataset.id === id));
-  try { localStorage.setItem('np-app', id); } catch (e) {}
-  history.replaceState(null, '', '#' + id);
-  toggle(false);
+  main.appendChild(f); frames[id] = f;
 }
 function goHome() {
-  active = null;
-  Object.values(frames).forEach(f => f.classList.remove('show'));
-  home.classList.remove('hide'); loading.classList.remove('show'); blocked.classList.remove('show');
-  current.textContent = 'Elegí una app'; ext.classList.remove('show');
-  document.querySelectorAll('button.item').forEach(b => b.classList.remove('active'));
-  history.replaceState(null, '', location.pathname);
-  toggle(false);
+  if (busy) return;
+  const from = active ? byId(active) : null;
+  active = null; hideAll(); closeChart();
+  world.classList.remove('hide');
+  if (from && renderer) {
+    const z = from.g.position.z;
+    const yaw = from.g.position.x < 0 ? .35 : -.35;
+    fly = { t: 0, dur: .9, fromZ: z, toZ: z + 3, fromYaw: yaw, toYaw: 0, zoomFrom: .8, zoomTo: 0, lxFrom: from.g.position.x, lxTo: 0, done: () => { targetYaw = 0; camYaw = 0; camZ = z + 3; } };
+  }
+  current.textContent = 'Notebooks Pro'; $('where').textContent = 'Archipiélago'; ext.classList.remove('show');
+  history.replaceState(null, '', location.pathname); save();
 }
+function markOpen(id) {
+  const I = byId(id); if (I) { I.open = true; I.flag.visible = true; I.lab.classList.add('open'); }
+}
+function save() { try { localStorage.setItem('np-state', JSON.stringify({ open: Object.keys(frames), active })); } catch (e) {} }
+
 pick.onclick = () => toggle();
-document.getElementById('logo').onclick = goHome;
+$('logo').onclick = goHome;
 ext.onclick = () => active && window.open(APPS[active].url, '_blank', 'noopener');
-document.querySelectorAll('button.item').forEach(b => b.onclick = () => showApp(b.dataset.id));
-document.addEventListener('click', e => { if (!e.target.closest('.bar')) toggle(false); });
-const start = location.hash.slice(1);
-if (APPS[start]) showApp(start);
+$('bOpen').onclick = () => active && window.open(APPS[active].url, '_blank', 'noopener');
+$('chartClose').onclick = closeChart; $('chartHome').onclick = () => { closeChart(); goHome(); };
+$('chart').addEventListener('click', e => { if (e.target.id === 'chart') closeChart(); });
+buildChart();
+window.addEventListener('beforeunload', e => { if (Object.keys(frames).length) { e.preventDefault(); e.returnValue = ''; } });
+setTimeout(() => $('hint').style.opacity = 0, 6000);
+
+(function restore() {
+  let st = {}; try { st = JSON.parse(localStorage.getItem('np-state') || '{}'); } catch (e) {}
+  (st.open || []).forEach(id => { if (APPS[id] && APPS[id].url && APPS[id].embed && !frames[id]) { makeFrame(id, false); markOpen(id); } });
+  const h = location.hash.slice(1), go = APPS[h] && APPS[h].url ? h : st.active;
+  if (APPS[go] && APPS[go].url) { const I = byId(go); if (I) camZ = I.g.position.z + 1; showApp(go); }
+})();
 </script>
 </body>
 </html>
