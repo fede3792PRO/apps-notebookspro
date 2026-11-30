@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="Notebooks Pro">
 <script>
   // La app vive en serviciotecniconotebookspro.ar/apps/ (mismo sitio que Facturas, así la sesión funciona adentro).
-  if (location.hostname === 'fede3792pro.github.io' && !/[?&]github\b/.test(location.search)) location.replace('https://serviciotecniconotebookspro.ar/apps/' + location.hash);
+  // (redirección a serviciotecniconotebookspro.ar/apps/ desactivada hasta que ese link ande)
+  // if (location.hostname === 'fede3792pro.github.io' && !/[?&]github\b/.test(location.search)) location.replace('https://serviciotecniconotebookspro.ar/apps/' + location.hash);
 </script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -180,21 +181,12 @@ const ZONES = [
     { id: "ia", name: "IA Ayuda", desc: "Ayuda para vendedores", icon: "robot", build: "tower", color: "#c084fc", embed: false, note: "IA Ayuda pide iniciar sesión y el navegador no la deja guardarse adentro de otra página, por eso se abre aparte.",
       url: "https://analysts-european-bits-nikon.trycloudflare.com/vendedor" },
   ]},
-  { name: "Depósito y stock", apps: [
-    { id: "stock", name: "Conteo de Stock", desc: "Conteo diario y Depo 2", icon: "box", build: "warehouse", color: "#a78bfa", embed: true,
-      url: "https://controlarulo.netlify.app" },
-    { id: "ingresos", name: "Ingresos al depósito", desc: "Escaneo y carga", icon: "truck-delivery", build: "crane", color: "#a78bfa", url: null },
-  ]},
   { name: "Administración", apps: [
     { id: "devoluciones", name: "Devoluciones", desc: "Devoluciones por transferencia", icon: "receipt-refund", build: "bank", color: "#fbbf24", embed: false,
       note: "Google no deja editar sus planillas adentro de otra página, por eso se abre aparte.",
       url: "https://docs.google.com/spreadsheets/d/1AnO0emHVKfy129evK7kAc-gy0R2_5UvHDlypLTMXScc/edit?gid=0#gid=0" },
     { id: "dolar", name: "Dólar hoy", desc: "Blue, oficial y MEP al momento", icon: "currency-dollar", build: "bank2", color: "#4ade80", native: "dolar",
       url: "https://dolarhoy.com/" },
-  ]},
-  { name: "Análisis", apps: [
-    { id: "radar", name: "Radar de precios", desc: "Competencia y Matriz BCG", icon: "radar", build: "antenna", color: "#f472b6", embed: true,
-      url: "https://script.google.com/macros/s/AKfycbxxfAzGHurYE1Ycyu45uFG8XlJQhcg2vBWtG4pTBtL_f7z-D3cQTZ7CZCEw40qnGUFC/exec" },
   ]},
 ];
 /* ========================================================= */
