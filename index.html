@@ -8,6 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Notebooks Pro">
+<script>
+  // La app vive en serviciotecniconotebookspro.ar/apps/ (mismo sitio que Facturas, así la sesión funciona adentro).
+  if (location.hostname === 'fede3792pro.github.io' && !/[?&]github\b/.test(location.search)) location.replace('https://serviciotecniconotebookspro.ar/apps/' + location.hash);
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -158,13 +162,14 @@ import * as THREE from './three.module.min.js';
    url: null    → isla en construcción (Próximamente)
    build: cabin | shop | office | tower | warehouse | crane | antenna
    ========================================================= */
+const ON_SITE = /(^|\.)serviciotecniconotebookspro\.ar$/.test(location.hostname);   // la app corre en el mismo sitio que Facturas
 const ZONES = [
   { name: "Ventas y atención", apps: [
     { id: "videollamadas", name: "Videollamadas", desc: "Agenda por vendedor", icon: "video", build: "cabin", color: "#22d3ee", embed: true,
       url: "https://script.google.com/macros/s/AKfycbx4vL7yMerdFaVeUgnFW5ai0uFSFMdq_YIe5FcN-k1l187QCvsCgZ2nflalH7H4SzId/exec" },
     { id: "tarjeta", name: "Calculadora de tarjeta", short: "Calculadora", desc: "1 pago, 6 y 12 cuotas", icon: "credit-card", build: "shop", color: "#22d3ee", embed: true,
       url: "https://script.google.com/macros/s/AKfycbwBvICjbd868e8nuFXYAa8b5Exuib_QigZ6HyKRF_-tvSUqmqIiNn21H6yDOYzLfyao/exec" },
-    { id: "facturas", name: "Facturas", desc: "Pedidos y facturas", icon: "file-invoice", build: "office", color: "#38bdf8", embed: false, note: "Facturas pide iniciar sesión y el navegador no la deja guardarse adentro de otra página, por eso se abre aparte.",
+    { id: "facturas", name: "Facturas", desc: "Pedidos y facturas", icon: "file-invoice", build: "office", color: "#38bdf8", embed: ON_SITE, note: "Facturas pide iniciar sesión y el navegador no la deja guardarse adentro de otra página, por eso se abre aparte.",
       url: "https://serviciotecniconotebookspro.ar/pedidos/index.php#nuevo" },
     { id: "nota", name: "Nota de venta", desc: "Factura / nota de venta (Doc)", icon: "file-text", build: "printer", color: "#60a5fa", embed: false,
       note: "Google no deja editar sus documentos adentro de otra página, por eso se abre aparte.",
