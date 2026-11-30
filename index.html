@@ -146,7 +146,7 @@ const ZONES = [
       url: "https://script.google.com/macros/s/AKfycbx4vL7yMerdFaVeUgnFW5ai0uFSFMdq_YIe5FcN-k1l187QCvsCgZ2nflalH7H4SzId/exec" },
     { id: "tarjeta", name: "Calculadora de tarjeta", short: "Calculadora", desc: "1 pago, 6 y 12 cuotas", icon: "credit-card", build: "shop", color: "#22d3ee", embed: true,
       url: "https://script.google.com/macros/s/AKfycbwBvICjbd868e8nuFXYAa8b5Exuib_QigZ6HyKRF_-tvSUqmqIiNn21H6yDOYzLfyao/exec" },
-    { id: "facturas", name: "Facturas", desc: "Pedidos y facturas", icon: "file-invoice", build: "office", color: "#38bdf8", embed: true,
+    { id: "facturas", name: "Facturas", desc: "Pedidos y facturas", icon: "file-invoice", build: "office", color: "#38bdf8", embed: true, sandbox: true,
       url: "https://serviciotecniconotebookspro.ar/pedidos/index.php#nuevo" },
     { id: "ia", name: "IA Ayuda", desc: "Ayuda para vendedores", icon: "robot", build: "tower", color: "#c084fc", embed: false, note: "IA Ayuda pide iniciar sesión y el navegador no la deja guardarse adentro de otra página, por eso se abre aparte.",
       url: "https://analysts-european-bits-nikon.trycloudflare.com/vendedor" },
@@ -555,6 +555,8 @@ function makeFrame(id, withLoader) {
   const f = document.createElement('iframe');
   f.src = APPS[id].url;
   f.allow = 'camera; microphone; clipboard-read; clipboard-write; autoplay; fullscreen';
+  // no deja que la app de adentro se "escape" y abra la página entera (o el navegador externo)
+  if (APPS[id].sandbox) f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-storage-access-by-user-activation');
   if (withLoader) {
     loading.classList.add('show');
     const tip = setTimeout(() => { if (active === id) toast('¿No carga? Tocá ↗ arriba para abrirla aparte'); }, 7000);
