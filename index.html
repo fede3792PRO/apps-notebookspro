@@ -118,7 +118,7 @@
   <div class="veil" id="loading"><div class="spinner"></div><small>Navegando a la isla…</small></div>
   <div class="veil" id="blocked"><div class="box">
     <h2 id="bTitle">App</h2>
-    <p>Esta isla todavía se abre en una pestaña aparte. Pronto se va a ver acá adentro.</p>
+    <p id="bNote">Esta isla se abre en una pestaña aparte.</p>
     <button class="btn" id="bOpen">Abrir en pestaña nueva</button>
   </div></div>
   <div class="toast" id="toast"></div>
@@ -146,7 +146,7 @@ const ZONES = [
       url: "https://script.google.com/macros/s/AKfycbx4vL7yMerdFaVeUgnFW5ai0uFSFMdq_YIe5FcN-k1l187QCvsCgZ2nflalH7H4SzId/exec" },
     { id: "tarjeta", name: "Calculadora de tarjeta", short: "Calculadora", desc: "1 pago, 6 y 12 cuotas", icon: "credit-card", build: "shop", color: "#22d3ee", embed: true,
       url: "https://script.google.com/macros/s/AKfycbwBvICjbd868e8nuFXYAa8b5Exuib_QigZ6HyKRF_-tvSUqmqIiNn21H6yDOYzLfyao/exec" },
-    { id: "facturas", name: "Facturas", desc: "Pedidos y facturas", icon: "file-invoice", build: "office", color: "#38bdf8", embed: true,
+    { id: "facturas", name: "Facturas", desc: "Pedidos y facturas", icon: "file-invoice", build: "office", color: "#38bdf8", embed: false, note: "Facturas pide iniciar sesión y el navegador no la deja guardarse adentro de otra página, por eso se abre aparte.",
       url: "https://serviciotecniconotebookspro.ar/pedidos/index.php#nuevo" },
     { id: "ia", name: "IA Ayuda", desc: "Ayuda para vendedores", icon: "robot", build: "tower", color: "#c084fc", embed: true,
       url: "https://analysts-european-bits-nikon.trycloudflare.com/vendedor" },
@@ -526,6 +526,12 @@ function tapIsland(id) {
 }
 function enter(id) {
   if (busy || !APPS[id] || !APPS[id].url) return;
+  if (!APPS[id].embed) {
+    closeChart(); buzz();
+    window.open(APPS[id].url, '_blank', 'noopener');
+    toast(APPS[id].name + ' se abrió en otra pestaña');
+    return;
+  }
   closeChart(); buzz();
   const I = byId(id);
   if (world.classList.contains('hide') || !renderer) return showApp(id);
@@ -540,7 +546,7 @@ function enter(id) {
 function showApp(id) {
   const app = APPS[id]; active = id; hideAll();
   world.classList.add('hide');
-  if (!app.embed) { $('bTitle').textContent = app.name; blocked.classList.add('show'); }
+  if (!app.embed) { $('bTitle').textContent = app.name; $('bNote').textContent = app.note || 'Esta isla se abre en una pestaña aparte.'; blocked.classList.add('show'); }
   else { if (!frames[id]) makeFrame(id, true); frames[id].classList.add('show'); markOpen(id); }
   current.textContent = app.name; $('where').textContent = 'Isla · ' + (LIST.find(x => x.a.id === id)?.zone || ''); ext.classList.add('show');
   history.replaceState(null, '', '#' + id); save();
