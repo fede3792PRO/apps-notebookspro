@@ -119,6 +119,24 @@
   .dl-card.main .dl-row b { font-size: 30px; }
   .dl-foot { margin-top: 14px; font-size: 12px; color: #7d90a1; text-align: center; line-height: 1.6; }
   .dl-foot a { color: #7dd3fc; }
+  .dl-head small.dl-live { display: flex; align-items: center; gap: 6px; }
+  .dl-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74,222,128,.6); animation: dlPulse 1.8s infinite; flex-shrink: 0; }
+  .dl-dot.off { background: #f87171; animation: none; }
+  @keyframes dlPulse { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,.6); } 70% { box-shadow: 0 0 0 7px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
+  .dl-btn.spin svg { animation: dlSpin .8s linear infinite; }
+  @keyframes dlSpin { to { transform: rotate(360deg); } }
+  .dl-row b { transition: color .3s; }
+  .dl-row b.up { color: #4ade80; } .dl-row b.down { color: #f87171; }
+  .dl-calc { margin-top: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(125,211,252,.35); border-radius: 16px; padding: 14px; }
+  .dl-calc h3 { font-size: 13px; font-weight: 600; color: #7dd3fc; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .dl-swap { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #dbe7f1; cursor: pointer; font: inherit; font-size: 12px; text-transform: none; letter-spacing: 0; }
+  .dl-calc label { display: block; font-size: 12px; color: #8ea4b6; margin: 8px 0 4px; }
+  .dl-calc input, .dl-calc select { width: 100%; height: 44px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); color: #eef6ff; font: inherit; font-size: 18px; padding: 0 12px; user-select: text; -webkit-user-select: text; }
+  .dl-calc select { font-size: 15px; }
+  .dl-res { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(125,211,252,.08); text-align: center; }
+  .dl-res small { display: block; font-size: 12px; color: #8ea4b6; }
+  .dl-res b { display: block; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .dl-row b i { font-style: normal; font-size: .6em; margin-left: 4px; vertical-align: middle; }
   .toast { position: absolute; left: 50%; bottom: calc(56px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: rgba(10,22,33,.95); border: 1px solid rgba(255,255,255,.1); color: #dbe7f1; font-size: 13px; padding: 10px 14px; border-radius: 12px; opacity: 0; transition: .3s; z-index: 30; pointer-events: none; white-space: nowrap; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .fallback { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; color: #9db0c0; font-size: 14px; }
@@ -656,23 +674,81 @@ function enter(id) {
 }
 const native = $('native');
 const fmt = n => n == null ? '—' : '$' + Math.round(n).toLocaleString('es-AR');
-async function renderDolar() {
-  native.innerHTML = `<div class="dl-wrap"><div class="dl-head"><div><h2>Dólar hoy</h2><small id="dlWhen">Cargando cotizaciones…</small></div><button class="dl-btn" id="dlRef">${svgIc('refresh', 16)} Actualizar</button></div><div class="dl-grid" id="dlGrid"></div>
-    <div class="dl-foot">Datos de DolarApi (fuentes del mercado). Pueden diferir unos pesos de <a href="https://dolarhoy.com/" target="_blank" rel="noopener">DolarHoy</a>.</div></div>`;
-  $('dlRef').onclick = renderDolar;
-  try {
-    const r = await fetch('https://dolarapi.com/v1/dolares', { cache: 'no-store' });
-    const d = await r.json();
-    const by = Object.fromEntries(d.map(x => [x.casa, x]));
-    const order = [['blue', 'Blue', true], ['oficial', 'Oficial'], ['bolsa', 'MEP'], ['contadoconliqui', 'CCL'], ['tarjeta', 'Tarjeta'], ['cripto', 'Cripto']];
-    $('dlGrid').innerHTML = order.filter(o => by[o[0]]).map(([k, n, main]) => `<div class="dl-card${main ? ' main' : ''}"><h3>${n}</h3>
-      <div class="dl-row"><span>Compra</span><b>${fmt(by[k].compra)}</b></div><div class="dl-row"><span>Venta</span><b>${fmt(by[k].venta)}</b></div></div>`).join('');
-    const f = d.map(x => x.fechaActualizacion).filter(Boolean).sort().pop();
-    $('dlWhen').textContent = f ? 'Actualizado ' + new Date(f).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'Cotizaciones del momento';
-  } catch (e) {
-    $('dlWhen').textContent = 'No se pudo cargar. Tocá Actualizar o abrí DolarHoy con ↗.';
-  }
+// Dólar hoy: se actualiza solo cada 30 s mientras la isla está abierta (y al volver a la pestaña)
+const DL_EVERY = 30000;
+const DL_ORDER = [['blue', 'Blue', true], ['oficial', 'Oficial'], ['bolsa', 'MEP'], ['contadoconliqui', 'CCL'], ['tarjeta', 'Tarjeta'], ['cripto', 'Cripto']];
+let dlPrev = {}, dlLast = 0, dlBusy = false, dlTimer = null, dlTick = null, dlOk = true;
+const dlOpen = () => active === 'dolar' && native.classList.contains('show');
+let dlRates = {};
+const dlCalc = { amt: '', toArs: false, rate: (() => { try { return localStorage.getItem('dlRate') || 'blue|compra'; } catch (_) { return 'blue|compra'; } })() };
+function dlCalcLabels() {
+  $('dlCalcT').textContent = dlCalc.toArs ? 'Calculadora · dólares a pesos' : 'Calculadora · pesos a dólares';
+  $('dlAmtL').textContent = dlCalc.toArs ? 'Precio del equipo en dólares' : 'Precio del equipo en pesos';
+  $('dlAmt').placeholder = dlCalc.toArs ? 'Ej: 850' : 'Ej: 1.250.000';
+  $('dlResL').textContent = dlCalc.toArs ? 'Te queda en pesos' : 'Te queda en dólares';
 }
+function dlCalcOptions() {
+  const sel = $('dlRate'); if (!sel) return;
+  const opts = DL_ORDER.filter(o => dlRates[o[0]]).flatMap(([k, n]) => ['compra', 'venta'].filter(f => dlRates[k][f] != null).map(f => [`${k}|${f}`, `${n} ${f} · ${fmt(dlRates[k][f])}`]));
+  if (!opts.some(o => o[0] === dlCalc.rate) && opts.length) dlCalc.rate = opts[0][0];
+  sel.innerHTML = opts.map(([v, t]) => `<option value="${v}"${v === dlCalc.rate ? ' selected' : ''}>${t}</option>`).join('');
+}
+function dlCalcRun() {
+  const out = $('dlRes'), det = $('dlResD'); if (!out) return;
+  const [k, f] = dlCalc.rate.split('|'); const r = dlRates[k]?.[f];
+  const n = parseFloat((dlCalc.amt || '').replace(',', '.'));
+  if (!r || !n) { out.textContent = '—'; det.textContent = r ? '' : 'Esperando cotización…'; return; }
+  const v = dlCalc.toArs ? n * r : n / r;
+  out.textContent = dlCalc.toArs ? '$' + Math.round(v).toLocaleString('es-AR') : 'US$ ' + v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  det.textContent = (dlCalc.toArs ? `US$ ${n.toLocaleString('es-AR')} × ` : `$${n.toLocaleString('es-AR')} ÷ `) + fmt(r) + ' (' + $('dlRate').selectedOptions[0]?.textContent.split(' · ')[0] + ')';
+}
+function renderDolar() {
+  native.innerHTML = `<div class="dl-wrap"><div class="dl-head"><div><h2>Dólar hoy</h2><small class="dl-live"><span class="dl-dot" id="dlDot"></span><span id="dlWhen">Cargando cotizaciones…</span></small></div><button class="dl-btn" id="dlRef">${svgIc('refresh', 16)} Actualizar</button></div><div class="dl-grid" id="dlGrid"></div>
+    <div class="dl-calc"><h3><span id="dlCalcT">Calculadora · pesos a dólares</span><button class="dl-swap" id="dlSwap">⇄ Invertir</button></h3>
+      <label for="dlAmt" id="dlAmtL">Precio del equipo en pesos</label><input id="dlAmt" inputmode="numeric" placeholder="Ej: 1.250.000" autocomplete="off">
+      <label for="dlRate">Cotización</label><select id="dlRate"></select>
+      <div class="dl-res"><small id="dlResL">Te queda en dólares</small><b id="dlRes">—</b><small id="dlResD"></small></div></div>
+    <div class="dl-foot">En vivo: se actualiza solo cada 30 segundos. Datos de DolarApi (fuentes del mercado). Pueden diferir unos pesos de <a href="https://dolarhoy.com/" target="_blank" rel="noopener">DolarHoy</a>.</div></div>`;
+  $('dlRef').onclick = () => loadDolar(true);
+  $('dlAmt').value = dlCalc.amt; $('dlAmt').oninput = e => { const n = e.target.value.replace(/[^\d,]/g, ''); dlCalc.amt = n; const [ent, dec] = n.split(','); e.target.value = (ent ? Number(ent).toLocaleString('es-AR') : '') + (dec != null ? ',' + dec.slice(0, 2) : ''); dlCalcRun(); };
+  $('dlRate').onchange = e => { dlCalc.rate = e.target.value; try { localStorage.setItem('dlRate', dlCalc.rate); } catch (_) {} dlCalcRun(); };
+  $('dlSwap').onclick = () => { dlCalc.toArs = !dlCalc.toArs; dlCalc.amt = ''; $('dlAmt').value = ''; dlCalcLabels(); dlCalcRun(); };
+  dlCalcLabels();
+  dlPrev = {};
+  loadDolar(true);
+  clearInterval(dlTimer); clearInterval(dlTick);
+  dlTimer = setInterval(() => { if (!dlOpen()) { clearInterval(dlTimer); clearInterval(dlTick); return; } if (!document.hidden) loadDolar(); }, DL_EVERY);
+  dlTick = setInterval(dlWhenText, 1000);
+}
+function dlWhenText() {
+  const w = $('dlWhen'); if (!w || !dlLast) return;
+  const s = Math.round((Date.now() - dlLast) / 1000);
+  w.textContent = (dlOk ? 'En vivo · ' : 'Sin conexión · ') + (s < 5 ? 'actualizado recién' : s < 60 ? `actualizado hace ${s} s` : `actualizado hace ${Math.floor(s / 60)} min`);
+}
+async function loadDolar(manual) {
+  if (dlBusy) return; dlBusy = true;
+  const btn = $('dlRef'); if (manual && btn) btn.classList.add('spin');
+  try {
+    const r = await fetch('https://dolarapi.com/v1/dolares?t=' + Date.now(), { cache: 'no-store' });
+    const d = await r.json();
+    if (!dlOpen()) return;
+    const by = Object.fromEntries(d.map(x => [x.casa, x]));
+    const cell = (k, f) => {
+      const v = by[k][f], old = dlPrev[k + f];
+      const cls = old != null && v != null && v !== old ? (v > old ? 'up' : 'down') : '';
+      return `<b class="${cls}">${fmt(v)}${cls ? `<i>${cls === 'up' ? '▲' : '▼'}</i>` : ''}</b>`;
+    };
+    $('dlGrid').innerHTML = DL_ORDER.filter(o => by[o[0]]).map(([k, n, main]) => `<div class="dl-card${main ? ' main' : ''}"><h3>${n}</h3>
+      <div class="dl-row"><span>Compra</span>${cell(k, 'compra')}</div><div class="dl-row"><span>Venta</span>${cell(k, 'venta')}</div></div>`).join('');
+    DL_ORDER.forEach(([k]) => { if (by[k]) { dlPrev[k + 'compra'] = by[k].compra; dlPrev[k + 'venta'] = by[k].venta; } });
+    dlRates = by; dlCalcOptions(); dlCalcRun();
+    dlOk = true; dlLast = Date.now(); $('dlDot')?.classList.remove('off'); dlWhenText();
+  } catch (e) {
+    dlOk = false; $('dlDot')?.classList.add('off');
+    if (!dlLast) $('dlWhen').textContent = 'No se pudo cargar. Tocá Actualizar o abrí DolarHoy con ↗.'; else dlWhenText();
+  } finally { dlBusy = false; btn?.classList.remove('spin'); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && dlOpen() && Date.now() - dlLast > 5000) loadDolar(); });
 function showApp(id) {
   const app = APPS[id]; active = id; hideAll();
   world.classList.add('hide');
