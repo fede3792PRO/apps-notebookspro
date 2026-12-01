@@ -127,6 +127,35 @@
   @keyframes dlSpin { to { transform: rotate(360deg); } }
   .dl-row b { transition: color .3s; }
   .dl-row b.up { color: #4ade80; } .dl-row b.down { color: #f87171; }
+  .rl-wrap { max-width: 520px; margin: 0 auto; }
+  .rl-wheel { position: relative; width: min(84vw, 340px); aspect-ratio: 1; margin: 6px auto 0; }
+  .rl-wheel canvas { width: 100%; height: 100%; display: block; }
+  .rl-pin { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid #fff; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); z-index: 2; }
+  .rl-go { display: block; margin: 16px auto 0; height: 52px; padding: 0 34px; border-radius: 14px; border: 0; font: inherit; font-size: 18px; font-weight: 700; color: #fff; cursor: pointer; background: linear-gradient(135deg, #ec4899, #8b5cf6); box-shadow: 0 6px 20px rgba(236,72,153,.35); }
+  .rl-go:disabled { opacity: .5; cursor: default; }
+  .rl-res { text-align: center; min-height: 58px; margin-top: 12px; }
+  .rl-res small { display: block; font-size: 12px; color: #8ea4b6; }
+  .rl-res b { display: block; font-size: 28px; font-weight: 800; margin-top: 2px; }
+  .rl-res b.pop { animation: rlPop .5s ease-out; }
+  @keyframes rlPop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+  .rl-box { margin-top: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; }
+  .rl-box h3 { font-size: 13px; font-weight: 600; color: #f9a8d4; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .rl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px 6px 10px; border-radius: 999px; font-size: 13px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); }
+  .rl-chip.out { opacity: .4; text-decoration: line-through; }
+  .rl-chip button { border: 0; background: none; color: #8ea4b6; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 2px; }
+  .rl-add { display: flex; gap: 8px; margin-top: 10px; }
+  .rl-add input, .rl-name { flex: 1; width: 100%; height: 42px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); color: #eef6ff; font: inherit; font-size: 15px; padding: 0 12px; user-select: text; -webkit-user-select: text; }
+  .rl-name { margin-top: 12px; }
+  .rl-sm { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #dbe7f1; cursor: pointer; font: inherit; font-size: 12px; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+  .rl-add .rl-sm { height: 42px; padding: 0 14px; font-size: 14px; }
+  .rl-tog { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: #c7d5e0; cursor: pointer; }
+  .rl-tog input { width: 18px; height: 18px; accent-color: #ec4899; }
+  .rl-hist { list-style: none; counter-reset: h; }
+  .rl-hist li { counter-increment: h; display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 14px; }
+  .rl-hist li::before { content: counter(h) "."; color: #8ea4b6; width: 22px; }
+  .rl-hist li span { flex: 1; } .rl-hist li b { color: #f9a8d4; }
+  .rl-empty { font-size: 13px; color: #7d90a1; }
   .dl-calc { margin-top: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(125,211,252,.35); border-radius: 16px; padding: 14px; }
   .dl-calc h3 { font-size: 13px; font-weight: 600; color: #7dd3fc; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
   .dl-swap { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #dbe7f1; cursor: pointer; font: inherit; font-size: 12px; text-transform: none; letter-spacing: 0; }
@@ -205,11 +234,13 @@ const ZONES = [
       url: "https://docs.google.com/spreadsheets/d/1AnO0emHVKfy129evK7kAc-gy0R2_5UvHDlypLTMXScc/edit?gid=0#gid=0" },
     { id: "dolar", name: "Dólar hoy", desc: "Blue, oficial y MEP al momento", icon: "currency-dollar", build: "bank2", color: "#4ade80", native: "dolar",
       url: "https://dolarhoy.com/" },
+    { id: "ruleta", name: "Ruleta", desc: "Sorteo de días de la semana", icon: "wheel", build: "wheel", color: "#f472b6", native: "ruleta",
+      url: "#ruleta" },
   ]},
 ];
 /* ========================================================= */
 
-const ICONS = {"menu-2": "<path d=\"M4 6l16 0\" /> <path d=\"M4 12l16 0\" /> <path d=\"M4 18l16 0\" />", "chevron-down": "<path d=\"M6 9l6 6l6 -6\" />", "external-link": "<path d=\"M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6\" /> <path d=\"M11 13l9 -9\" /> <path d=\"M15 4h5v5\" />", "map": "<path d=\"M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13\" /> <path d=\"M9 4v13\" /> <path d=\"M15 7v13\" />", "video": "<path d=\"M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z\" /> <path d=\"M3 6m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z\" />", "credit-card": "<path d=\"M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z\" /> <path d=\"M3 10l18 0\" /> <path d=\"M7 15l.01 0\" /> <path d=\"M11 15l2 0\" />", "box": "<path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\" /> <path d=\"M12 12l8 -4.5\" /> <path d=\"M12 12l0 9\" /> <path d=\"M12 12l-8 -4.5\" />", "radar": "<path d=\"M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9\" /> <path d=\"M16 9a5 5 0 1 0 -7 7\" /> <path d=\"M20.486 9a9 9 0 1 0 -11.482 11.495\" />", "file-invoice": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /> <path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /> <path d=\"M9 7l1 0\" /> <path d=\"M9 13l6 0\" /> <path d=\"M13 17l2 0\" />", "robot": "<path d=\"M6 4m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z\" /> <path d=\"M12 2v2\" /> <path d=\"M9 12v9\" /> <path d=\"M15 12v9\" /> <path d=\"M5 16l4 -2\" /> <path d=\"M15 14l4 2\" /> <path d=\"M9 18h6\" /> <path d=\"M10 8v.01\" /> <path d=\"M14 8v.01\" />", "truck-delivery": "<path d=\"M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5\" /> <path d=\"M3 9l4 0\" />", "x": "<path d=\"M18 6l-12 12\" /> <path d=\"M6 6l12 12\" />", "file-text": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /> <path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /> <path d=\"M9 9l1 0\" /> <path d=\"M9 13l6 0\" /> <path d=\"M9 17l6 0\" />", "table": "<path d=\"M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z\" /> <path d=\"M3 10h18\" /> <path d=\"M10 3v18\" />", "receipt-refund": "<path d=\"M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2\" /> <path d=\"M15 14v-2a2 2 0 0 0 -2 -2h-4l2 -2m0 4l-2 -2\" />", "currency-dollar": "<path d=\"M16.7 8a3 3 0 0 0 -2.7 -2h-4a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6h-4a3 3 0 0 1 -2.7 -2\" /> <path d=\"M12 3v3m0 12v3\" />", "refresh": "<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /> <path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />"};
+const ICONS = {"menu-2": "<path d=\"M4 6l16 0\" /> <path d=\"M4 12l16 0\" /> <path d=\"M4 18l16 0\" />", "chevron-down": "<path d=\"M6 9l6 6l6 -6\" />", "external-link": "<path d=\"M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6\" /> <path d=\"M11 13l9 -9\" /> <path d=\"M15 4h5v5\" />", "map": "<path d=\"M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13\" /> <path d=\"M9 4v13\" /> <path d=\"M15 7v13\" />", "video": "<path d=\"M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z\" /> <path d=\"M3 6m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z\" />", "credit-card": "<path d=\"M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z\" /> <path d=\"M3 10l18 0\" /> <path d=\"M7 15l.01 0\" /> <path d=\"M11 15l2 0\" />", "box": "<path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\" /> <path d=\"M12 12l8 -4.5\" /> <path d=\"M12 12l0 9\" /> <path d=\"M12 12l-8 -4.5\" />", "radar": "<path d=\"M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9\" /> <path d=\"M16 9a5 5 0 1 0 -7 7\" /> <path d=\"M20.486 9a9 9 0 1 0 -11.482 11.495\" />", "file-invoice": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /> <path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /> <path d=\"M9 7l1 0\" /> <path d=\"M9 13l6 0\" /> <path d=\"M13 17l2 0\" />", "robot": "<path d=\"M6 4m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z\" /> <path d=\"M12 2v2\" /> <path d=\"M9 12v9\" /> <path d=\"M15 12v9\" /> <path d=\"M5 16l4 -2\" /> <path d=\"M15 14l4 2\" /> <path d=\"M9 18h6\" /> <path d=\"M10 8v.01\" /> <path d=\"M14 8v.01\" />", "truck-delivery": "<path d=\"M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5\" /> <path d=\"M3 9l4 0\" />", "x": "<path d=\"M18 6l-12 12\" /> <path d=\"M6 6l12 12\" />", "file-text": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\" /> <path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\" /> <path d=\"M9 9l1 0\" /> <path d=\"M9 13l6 0\" /> <path d=\"M9 17l6 0\" />", "table": "<path d=\"M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z\" /> <path d=\"M3 10h18\" /> <path d=\"M10 3v18\" />", "receipt-refund": "<path d=\"M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2\" /> <path d=\"M15 14v-2a2 2 0 0 0 -2 -2h-4l2 -2m0 4l-2 -2\" />", "currency-dollar": "<path d=\"M16.7 8a3 3 0 0 0 -2.7 -2h-4a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6h-4a3 3 0 0 1 -2.7 -2\" /> <path d=\"M12 3v3m0 12v3\" />", "wheel": "<circle cx=\"12\" cy=\"12\" r=\"9\" /> <circle cx=\"12\" cy=\"12\" r=\"1.5\" /> <path d=\"M12 3v7.5\" /> <path d=\"M12 13.5v7.5\" /> <path d=\"M3 12h7.5\" /> <path d=\"M13.5 12h7.5\" />", "refresh": "<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /> <path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />"};
 const $ = id => document.getElementById(id);
 const svgIc = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(s => s.innerHTML = ICONS[s.dataset.ic]);
@@ -424,6 +455,13 @@ function building(type, c, soon) {
     box(1.3, .7, .5, wall, 0, .47, -.15);
     const roof = new THREE.Mesh(new THREE.ConeGeometry(.95, .35, 4), acc); roof.rotation.y = Math.PI / 4; roof.scale.set(1.15, 1, .75); roof.position.y = 1.0; roof.castShadow = true; g.add(roof);
     if (type === 'bank2') { const coin = new THREE.Mesh(new THREE.CylinderGeometry(.28, .28, .06, 20), new THREE.MeshStandardMaterial({ color: '#fcd34d', metalness: .7, roughness: .3, emissive: '#7a5a00', emissiveIntensity: .3 })); coin.rotation.x = Math.PI / 2; coin.position.y = 1.55; coin.userData.coin = true; g.add(coin); }
+  } else if (type === 'wheel') {
+    box(.12, 1.3, .12, wall, -.12, .65, -.1); box(.12, 1.3, .12, wall, .12, .65, -.1); box(.9, .12, .6, wall, 0, .06, 0);
+    const wh = new THREE.Group(); wh.position.set(0, 1.45, .02); wh.userData.wheel = true; g.add(wh);
+    const cols = soon ? ['#8a8f94'] : ['#f472b6', '#fbbf24', '#22d3ee', '#4ade80', '#a78bfa', '#fb923c'];
+    for (let i = 0; i < 6; i++) { const seg = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, .1, 8, 1, false, i * Math.PI / 3, Math.PI / 3), mat(cols[i % cols.length])); seg.rotation.x = Math.PI / 2; seg.castShadow = true; wh.add(seg); }
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .16, 12), mat('#f1e6c8')); hub.rotation.x = Math.PI / 2; wh.add(hub);
+    const pin = new THREE.Mesh(new THREE.ConeGeometry(.09, .22, 4), acc); pin.position.set(0, 2.15, .1); pin.rotation.z = Math.PI; g.add(pin);
   } else if (type === 'antenna') {
     const legs = mat('#f1e6c8');
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; const l = new THREE.Mesh(new THREE.CylinderGeometry(.03, .05, 2, 5), legs); l.position.set(Math.cos(a) * .22, 1, Math.sin(a) * .22); l.rotation.set(Math.sin(a) * .12, 0, -Math.cos(a) * .12); l.castShadow = true; g.add(l); }
@@ -575,8 +613,9 @@ function frame() {
     const fs = 1 + Math.sin(t * 1.4 + I.base) * .035; I.foam.scale.set(fs, fs, 1); I.foam.material.opacity = .22 + Math.sin(t * 1.4 + I.base) * .12;
     I.halo.material.opacity = I.open ? .55 + Math.sin(t * 3) * .35 : (I.hover ? .6 : 0);
     if (I.flag.visible) I.cloth.rotation.y = Math.sin(t * 4 + I.k) * .35;
-    (I.anim || (I.anim = (() => { const l = []; I.g.traverse(o => { const u = o.userData; if (u.sway !== undefined || u.coin || u.blink || u.spin || u.wave !== undefined) l.push(o); }); return l; })())).forEach(o => {
+    (I.anim || (I.anim = (() => { const l = []; I.g.traverse(o => { const u = o.userData; if (u.sway !== undefined || u.coin || u.wheel || u.blink || u.spin || u.wave !== undefined) l.push(o); }); return l; })())).forEach(o => {
       if (o.userData.sway !== undefined) o.rotation.z = Math.sin(t * 1.2 + o.userData.sway) * .04;
+      if (o.userData.wheel) o.rotation.z = -t * .9;
       if (o.userData.coin) { o.rotation.z = t * 1.5; o.position.y = 1.55 + Math.sin(t * 2) * .06; }
       if (o.userData.blink) o.material.emissiveIntensity = (Math.sin(t * 5) > 0 ? 1.5 : .2);
       if (o.userData.spin) o.rotation.z = Math.sin(t * .7) * .6;
@@ -749,11 +788,86 @@ async function loadDolar(manual) {
   } finally { dlBusy = false; btn?.classList.remove('spin'); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && dlOpen() && Date.now() - dlLast > 5000) loadDolar(); });
+// Ruleta: sorteo de días (o lo que quieran). Se guarda en este dispositivo.
+const RL_DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const RL_COLS = ['#ec4899', '#f59e0b', '#06b6d4', '#22c55e', '#8b5cf6', '#f97316', '#0ea5e9', '#e11d48', '#84cc16', '#a855f7'];
+const rl = (() => { try { return Object.assign({ opts: RL_DAYS.slice(), out: [], hist: [], noRep: true }, JSON.parse(localStorage.getItem('ruleta') || '{}')); } catch (_) { return { opts: RL_DAYS.slice(), out: [], hist: [], noRep: true }; } })();
+let rlAng = 0, rlSpinning = false, rlFrozen = null;   // rlFrozen: la ruleta queda como cayó hasta el próximo giro
+const rlSave = () => { try { localStorage.setItem('ruleta', JSON.stringify(rl)); } catch (_) {} };
+const rlEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rlLive = () => rl.noRep ? rl.opts.filter(o => !rl.out.includes(o)) : rl.opts.slice();
+function renderRuleta() {
+  native.innerHTML = `<div class="rl-wrap"><div class="dl-head"><div><h2>Ruleta</h2><small>Tocá Girar y que decida la suerte</small></div></div>
+    <div class="rl-wheel"><div class="rl-pin"></div><canvas id="rlCv" width="680" height="680"></canvas></div>
+    <input class="rl-name" id="rlName" placeholder="¿Para quién es? (opcional, ej: Juan)" autocomplete="off">
+    <button class="rl-go" id="rlGo">Girar</button>
+    <div class="rl-res"><small id="rlResL"></small><b id="rlRes"></b></div>
+    <div class="rl-box"><h3><span>Opciones de la ruleta</span><button class="rl-sm" id="rlReset">Volver a los días</button></h3>
+      <div class="rl-chips" id="rlChips"></div>
+      <div class="rl-add"><input id="rlNew" placeholder="Agregar opción…" autocomplete="off"><button class="rl-sm" id="rlAdd">Agregar</button></div>
+      <label class="rl-tog"><input type="checkbox" id="rlNoRep"${rl.noRep ? ' checked' : ''}> Sacar de la ruleta lo que ya salió (sin repetir)</label></div>
+    <div class="rl-box"><h3><span>Resultados</span><button class="rl-sm" id="rlClear">Empezar de nuevo</button></h3><ol class="rl-hist" id="rlHist"></ol></div></div>`;
+  $('rlGo').onclick = rlSpin;
+  $('rlAdd').onclick = rlAdd; $('rlNew').onkeydown = e => { if (e.key === 'Enter') rlAdd(); };
+  $('rlReset').onclick = () => { rl.opts = RL_DAYS.slice(); rl.out = []; rlSave(); rlUi(true); };
+  $('rlClear').onclick = () => { rl.out = []; rl.hist = []; $('rlRes').textContent = ''; $('rlResL').textContent = ''; rlSave(); rlUi(true); };
+  $('rlNoRep').onchange = e => { rl.noRep = e.target.checked; rlSave(); rlUi(true); };
+  rlUi();
+}
+function rlAdd() { const v = $('rlNew').value.trim(); if (!v || rl.opts.includes(v)) return; rl.opts.push(v); $('rlNew').value = ''; rlSave(); rlUi(true); }
+function rlUi(edit) {
+  if (edit) rlFrozen = null;
+  $('rlChips').innerHTML = rl.opts.map((o, i) => `<span class="rl-chip${rl.noRep && rl.out.includes(o) ? ' out' : ''}">${rlEsc(o)}<button data-i="${i}" aria-label="Quitar">×</button></span>`).join('') || '<span class="rl-empty">No hay opciones. Agregá alguna.</span>';
+  $('rlChips').querySelectorAll('button').forEach(b => b.onclick = () => { const o = rl.opts[+b.dataset.i]; rl.opts.splice(+b.dataset.i, 1); rl.out = rl.out.filter(x => x !== o); rlSave(); rlUi(true); });
+  $('rlHist').innerHTML = rl.hist.map(h => `<li><span>${h.who ? rlEsc(h.who) : 'Sorteo'}</span><b>${rlEsc(h.opt)}</b></li>`).join('') || '<li style="counter-increment:none"><span class="rl-empty">Todavía no giraste.</span></li>';
+  const n = rlLive().length;
+  $('rlGo').disabled = rlSpinning || n === 0;
+  $('rlGo').textContent = n === 0 ? (rl.opts.length ? 'Ya salieron todas' : 'Agregá opciones') : 'Girar';
+  rlDraw();
+}
+function rlDraw() {
+  const cv = $('rlCv'); if (!cv) return; const c = cv.getContext('2d'), W = cv.width, R = W / 2 - 8, live = rlFrozen || rlLive();
+  c.clearRect(0, 0, W, W); c.save(); c.translate(W / 2, W / 2);
+  if (!live.length) { c.beginPath(); c.arc(0, 0, R, 0, 7); c.fillStyle = '#1b2a36'; c.fill(); c.restore(); return; }
+  const a = 2 * Math.PI / live.length;
+  live.forEach((o, i) => {
+    const s = rlAng + i * a - Math.PI / 2;
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, s, s + a); c.closePath(); c.fillStyle = RL_COLS[rl.opts.indexOf(o) % RL_COLS.length]; c.fill();
+    c.strokeStyle = 'rgba(6,18,28,.6)'; c.lineWidth = 4; c.stroke();
+    c.save(); c.rotate(s + a / 2); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
+    c.font = `700 ${live.length > 8 ? 26 : 34}px system-ui, sans-serif`; c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 6;
+    const t = o.length > 14 ? o.slice(0, 13) + '…' : o; c.fillText(t, R - 22, 0); c.restore();
+  });
+  c.beginPath(); c.arc(0, 0, 34, 0, 7); c.fillStyle = '#06121c'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke();
+  c.restore();
+}
+function rlSpin() {
+  const live = rlLive(); if (rlSpinning || !live.length) return;
+  if (rlFrozen) { rlFrozen = null; rlAng = 0; }
+  rlFrozen = live; rlSpinning = true; $('rlGo').disabled = true; $('rlRes').textContent = ''; $('rlResL').textContent = 'Girando…'; buzz();
+  const pick = Math.floor(Math.random() * live.length), a = 2 * Math.PI / live.length;
+  // la flecha está arriba: dejamos el centro del gajo elegido (con un poco de azar) bajo la flecha
+  const target = -(pick * a + a / 2 + (Math.random() - .5) * a * .7);
+  const from = rlAng, base = from - (from % (2 * Math.PI)), to = base + 2 * Math.PI * (6 + Math.floor(Math.random() * 3)) + ((target % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const dur = 4200, t0 = performance.now();
+  const step = now => {
+    const k = Math.min((now - t0) / dur, 1), e = 1 - Math.pow(1 - k, 4);
+    rlAng = from + (to - from) * e; rlDraw();
+    if (k < 1 && $('rlCv')) return requestAnimationFrame(step);
+    rlSpinning = false; const opt = live[pick], who = ($('rlName')?.value || '').trim();
+    rl.hist.push({ opt, who }); if (rl.noRep) rl.out.push(opt); rlSave(); buzz();
+    if (!$('rlRes')) return;
+    $('rlResL').textContent = who ? `A ${who} le tocó` : '¡Salió!';
+    const b = $('rlRes'); b.textContent = opt; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    $('rlName').value = ''; rlAng = rlAng % (2 * Math.PI); rlUi();
+  };
+  requestAnimationFrame(step);
+}
 function showApp(id) {
   const app = APPS[id]; active = id; hideAll();
   world.classList.add('hide');
   native.classList.remove('show');
-  if (app.native) { native.classList.add('show'); if (app.native === 'dolar') renderDolar(); }
+  if (app.native) { native.classList.add('show'); if (app.native === 'dolar') renderDolar(); if (app.native === 'ruleta') renderRuleta(); }
   else if (!app.embed) { $('bTitle').textContent = app.name; $('bNote').textContent = app.note || 'Esta isla se abre en una pestaña aparte.'; blocked.classList.add('show'); }
   else { if (!frames[id]) makeFrame(id, true); frames[id].classList.add('show'); markOpen(id); }
   current.textContent = app.name; $('where').textContent = 'Isla · ' + (LIST.find(x => x.a.id === id)?.zone || ''); ext.classList.add('show');
